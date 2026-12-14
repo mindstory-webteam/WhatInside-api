@@ -72,7 +72,7 @@ export default function ForgotPassword() {
 
   if (step === 'done') {
     return (
-      <AuthShell title={t('auth.resetDoneTitle')} subtitle={t('auth.resetDone')} icon="shield-check-outline">
+      <AuthShell title={t('auth.resetDoneTitle')} subtitle={t('auth.resetDone')} illo="shield">
         <View style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl }}>
           <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.secondarySoft,
             alignItems: 'center', justifyContent: 'center' }}>
@@ -87,7 +87,7 @@ export default function ForgotPassword() {
 
   if (step === 'reset') {
     return (
-      <AuthShell title={t('auth.resetCodeTitle')} icon="key-outline" step={{ current: 2, total: 2 }}
+      <AuthShell title={t('auth.resetCodeTitle')} illo="key" step={{ current: 2, total: 2 }}
                  subtitle={t('auth.resetCodeSubtitle', { phone: formatPhone(toE164(phone)) })}
                  onBack={() => setStep('phone')}>
         <InlineError message={serverError} />
@@ -116,14 +116,14 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthShell title={t('auth.resetTitle')} subtitle={t('auth.resetHelpPhone')} icon="lock-outline"
+    <AuthShell title={t('auth.resetTitle')} subtitle={t('auth.resetHelpPhone')} illo="lock"
                step={{ current: 1, total: 2 }}
                footer={<AuthSwitch text={t('auth.rememberedIt')} action={t('auth.backToSignIn')}
                                    onPress={() => router.replace('/login')} />}>
       <InlineError message={serverError} />
       <PhoneField label={t('auth.phone')} value={phone} onChange={(d) => { setPhone(d); setPhoneError(undefined); }}
                   error={phoneError} onSubmitEditing={sendCode} autoFocus testID="forgot-phone" />
-      <Button title={t('auth.sendCode')} icon="message-text-outline" onPress={sendCode} loading={busy}
+      <Button title={t('auth.sendCode')} iconRight="arrow-right" onPress={sendCode} loading={busy}
               testID="forgot-send" />
     </AuthShell>
   );

@@ -3,20 +3,21 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import type { Batch, DateFormat } from '@/api/types';
 import { formatDate } from '@/lib/dates';
-import { CATEGORY_ICON, formatQty, STORAGE_ICON } from '@/lib/options';
+import { formatQty, STORAGE_ICON } from '@/lib/options';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 import { Card } from './Card';
 import { StatusBadge } from './StatusBadge';
 import { Txt } from './Txt';
 import { Icon } from './Icon';
+import { CATEGORY_ILLO, Illo } from './Illo';
 
 export function ProductThumb({ batch, size = 56 }: { batch: Pick<Batch, 'product'>; size?: number }) {
   const uri = batch.product.image || batch.product.image_url;
   if (uri) return <Image source={{ uri }} style={[styles.thumb, { width: size, height: size }]} accessibilityIgnoresInvertColors />;
   return (
     <View style={[styles.thumb, styles.placeholder, { width: size, height: size }]}>
-      <Icon name={CATEGORY_ICON[batch.product.category] as never} size={size * 0.5} color={colors.secondary} />
+      <Illo name={CATEGORY_ILLO[batch.product.category] ?? 'box'} size={size * 0.78} />
     </View>
   );
 }
@@ -54,6 +55,6 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 3 },
   name: { fontSize: 16 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  thumb: { borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
+  thumb: { borderRadius: radius.md + 2, backgroundColor: colors.field },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { notificationApi } from '@/api/endpoints';
 import { useInventory, useNotificationHistory } from '@/api/hooks';
@@ -11,6 +11,7 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { ProductCard } from '@/components/ProductCard';
+import { HeroIconButton } from '@/components/Hero';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
 import { Txt } from '@/components/Txt';
@@ -68,25 +69,25 @@ export default function Reminders() {
     <Screen title={t('reminders.title')}
             refreshing={tab === 'alerts' ? expired.isRefetching || soon.isRefetching : list.isRefetching}
             onRefresh={refetch}
-            right={(
-              <Pressable accessibilityRole="button" accessibilityLabel={t('reminders.settings')} hitSlop={10}
-                         onPress={() => router.push('/settings/reminders')}>
-                <Icon name="cog-outline" size={24} color={colors.text} />
-              </Pressable>
+            right={<HeroIconButton icon="cog-outline" label={t('reminders.settings')}
+                                   onPress={() => router.push('/settings/reminders')} />}
+            heroContent={(
+              <View style={styles.tabs}>
+                <Chip tone="dark" label={alertCount ? `${t('reminders.alerts')} · ${alertCount}` : t('reminders.alerts')}
+                      selected={tab === 'alerts'} onPress={() => setTab('alerts')} testID="tab-alerts" />
+                <Chip tone="dark" label={t('reminders.history')} selected={tab === 'history'} onPress={() => setTab('history')} />
+                <Chip tone="dark" label={t('reminders.upcoming')} selected={tab === 'upcoming'} onPress={() => setTab('upcoming')} />
+              </View>
             )}>
       {permission !== 'granted' ? (
         <Card style={styles.warn}>
-          <Icon name="bell-off-outline" size={22} color={colors.warning} />
+          <View style={[styles.itemIcon, { backgroundColor: '#FFFFFF' }]}>
+            <Icon name="bell-off-outline" size={20} color={colors.warning} />
+          </View>
           <Txt variant="muted" style={{ flex: 1 }}>{t('reminders.permissionOff')}</Txt>
-          <Button title={t('ocr.allow')} compact onPress={async () => setPermission(await notificationPermission(true))} />
+          <Button title={t('reminders.turnOn')} compact onPress={async () => setPermission(await notificationPermission(true))} />
         </Card>
       ) : null}
-      <View style={styles.tabs}>
-        <Chip label={alertCount ? `${t('reminders.alerts')} · ${alertCount}` : t('reminders.alerts')}
-              selected={tab === 'alerts'} onPress={() => setTab('alerts')} testID="tab-alerts" />
-        <Chip label={t('reminders.history')} selected={tab === 'history'} onPress={() => setTab('history')} />
-        <Chip label={t('reminders.upcoming')} selected={tab === 'upcoming'} onPress={() => setTab('upcoming')} />
-      </View>
       {tab === 'alerts' ? (
         alertsLoading ? <LoadingState /> : expired.error && soon.error && !expired.data ? (
           <ErrorState error={expired.error} onRetry={refetch} />

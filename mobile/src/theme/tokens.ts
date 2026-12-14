@@ -5,10 +5,12 @@ export const colors = {
   primaryPressed: '#164E31',
   secondary: '#3FA34D', // fresh leaf green
   secondarySoft: '#DDF2E1',
-  background: '#F4FAF5', // very light green
+  background: '#F5F8F5', // soft green-grey canvas
   surface: '#FFFFFF',
   surfaceMuted: '#EEF6F0',
-  border: '#DCE8DF',
+  border: '#E1EAE3',
+  field: '#F2F6F3', // filled input background
+  fieldFocus: '#FFFFFF',
   text: '#13241A',
   textMuted: '#5B6E62',
   textOnPrimary: '#FFFFFF',
@@ -24,7 +26,7 @@ export const colors = {
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 20, xl: 26, pill: 999 } as const;
 
 /**
  * Typeface: Anek Malayalam (Ek Type, SIL OFL). One family covers both English and
@@ -59,12 +61,28 @@ export const font = {
 export const shadow = {
   card: {
     shadowColor: '#0B2A17',
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
     elevation: 2,
+  },
+  raised: {
+    shadowColor: '#0B2A17',
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 6,
+  },
+  button: {
+    shadowColor: '#1B5E3B',
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
 } as const;
 
 /** Minimum tap target (WCAG / platform guidelines). */
 export const TAP = 48;
+/** Height of text inputs, selects and primary buttons — one rhythm across the app. */
+export const FIELD_H = 54;

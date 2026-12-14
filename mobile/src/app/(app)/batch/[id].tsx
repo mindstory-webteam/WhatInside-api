@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ApiError, errorMessage } from '@/api/client';
 import { inventoryApi } from '@/api/endpoints';
@@ -85,17 +85,29 @@ export default function BatchDetail() {
   const expiryTone = b.expiry_status === 'expired' ? colors.danger : b.expiry_status === 'expiring_soon' ? colors.warning : undefined;
 
   return (
-    <Screen back title={t('detail.title')} refreshing={batch.isRefetching} onRefresh={() => batch.refetch()}
-            right={<Button title={t('common.edit')} variant="ghost" compact onPress={() => router.push(`/batch/edit/${b.id}`)} />}>
-      <Card style={styles.head}>
-        <ProductThumb batch={b} size={84} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Txt variant="title" numberOfLines={2}>{b.product.name}</Txt>
-          {b.product.brand ? <Txt variant="muted">{b.product.brand}</Txt> : null}
-          <Txt variant="label">{formatQty(b.quantity)} {b.unit}</Txt>
-          <StatusBadge status={b.expiry_status} days={b.days_until_expiry} batchStatus={b.status} />
-        </View>
-      </Card>
+    <Screen back hero title={t('detail.title')} refreshing={batch.isRefetching} onRefresh={() => batch.refetch()}
+            right={(
+              <Pressable onPress={() => router.push(`/batch/edit/${b.id}`)} hitSlop={8} accessibilityRole="button"
+                         style={styles.editBtn} testID="detail-edit">
+                <Icon name="pencil-outline" size={16} color={colors.primary} />
+                <Txt style={styles.editText}>{t('common.edit')}</Txt>
+              </Pressable>
+            )}
+            heroContent={(
+              <View style={styles.head}>
+                <View style={styles.thumbWrap}><ProductThumb batch={b} size={72} /></View>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Txt style={styles.name} numberOfLines={2}>{b.product.name}</Txt>
+                  <Txt style={styles.meta} numberOfLines={1}>
+                    {[b.product.brand, `${formatQty(b.quantity)} ${b.unit}`, t(`storage.${b.storage_location}`)]
+                      .filter(Boolean).join(' · ')}
+                  </Txt>
+                  <View style={{ marginTop: 2 }}>
+                    <StatusBadge status={b.expiry_status} days={b.days_until_expiry} batchStatus={b.status} />
+                  </View>
+                </View>
+              </View>
+            )}>
       {saved === '1' && active ? (
         <Card style={styles.saved} testID="saved-banner">
           <View style={styles.savedHead}>
@@ -186,7 +198,15 @@ export default function BatchDetail() {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
+  head: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', paddingBottom: spacing.xs },
+  thumbWrap: { borderRadius: 20, backgroundColor: '#FFFFFF', padding: 3 },
+  name: { color: '#FFFFFF', fontSize: 22, fontWeight: '800' },
+  meta: { color: '#CFE6D6', fontSize: 14 },
+  editBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, height: 36, borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+  },
+  editText: { color: colors.primary, fontSize: 14, fontWeight: '700' },
   saved: { gap: spacing.sm, backgroundColor: colors.secondarySoft },
   savedHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   savedActions: { flexDirection: 'row', gap: spacing.sm },

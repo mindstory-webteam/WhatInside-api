@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F4FAF5",
+    "backgroundColor": "#FFFFFF",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.whatinside.mobile",
@@ -20,7 +20,7 @@
     "android": {
       "package": "app.whatinside.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E8F5EA",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -46,9 +46,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 140,
           "resizeMode": "contain",
-          "backgroundColor": "#F4FAF5"
+          "backgroundColor": "#FFFFFF"
         }
       ],
       [

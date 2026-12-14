@@ -50,12 +50,12 @@ Then start Metro with `npx expo start` and open the dev build.
 
 Update `ios.bundleIdentifier` / `android.package` in `app.json` (`app.whatinside.mobile`) to identifiers you own before publishing.
 
-## Connecting to the live test server (http://168.144.83.52)
+## Connecting to the live test server (http://159.65.148.196)
 
 `mobile/.env` and the `development` / `preview` profiles in `eas.json` already point at the deployed API:
 
 ```
-EXPO_PUBLIC_API_URL=http://168.144.83.52
+EXPO_PUBLIC_API_URL=http://159.65.148.196
 EXPO_PUBLIC_ALLOW_HTTP=true
 ```
 

@@ -91,7 +91,7 @@ describe('API URL resolution', () => {
   });
 
   it('allows an HTTP server only when explicitly enabled for test builds', () => {
-    expect(resolveApiUrl('http://168.144.83.52/', false, undefined, true)).toBe('http://168.144.83.52');
+    expect(resolveApiUrl('http://159.65.148.196/', false, undefined, true)).toBe('http://159.65.148.196');
   });
 
   it('derives the dev machine LAN address in development', () => {

@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, font, radius, spacing, TAP } from '@/theme/tokens';
+import { colors, FIELD_H, font, radius, shadow, spacing } from '@/theme/tokens';
 
 import { Txt } from './Txt';
 import { Icon, type IconName } from './Icon';
@@ -17,17 +17,19 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   compact?: boolean;
+  /** Icon after the label (e.g. an arrow on "Continue"). */
+  iconRight?: IconName;
 }
 
 const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
   primary: { bg: colors.primary, fg: colors.textOnPrimary, border: colors.primary },
   secondary: { bg: colors.secondarySoft, fg: colors.primary, border: colors.secondarySoft },
-  outline: { bg: colors.surface, fg: colors.primary, border: colors.primary },
+  outline: { bg: colors.surface, fg: colors.primary, border: colors.border },
   ghost: { bg: 'transparent', fg: colors.primary, border: 'transparent' },
   danger: { bg: colors.surface, fg: colors.danger, border: colors.danger },
 };
 
-export function Button({ title, onPress, variant = 'primary', icon, loading, disabled, style, testID, compact }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', icon, iconRight, loading, disabled, style, testID, compact }: ButtonProps) {
   const p = palette[variant];
   const inactive = disabled || loading;
   return (
@@ -40,6 +42,7 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
       style={({ pressed }) => [
         styles.base,
         compact && styles.compact,
+        variant === 'primary' && !compact && !inactive && shadow.button,
         { backgroundColor: p.bg, borderColor: p.border, opacity: inactive ? 0.55 : pressed ? 0.85 : 1 },
         style,
       ]}
@@ -49,7 +52,8 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
       ) : (
         <View style={styles.row}>
           {icon ? <Icon name={icon} size={20} color={p.fg} /> : null}
-          <Txt style={[styles.text, { color: p.fg }]}>{title}</Txt>
+          <Txt style={[styles.text, compact && styles.compactText, { color: p.fg }]}>{title}</Txt>
+          {iconRight ? <Icon name={iconRight} size={20} color={p.fg} /> : null}
         </View>
       )}
     </Pressable>
@@ -58,10 +62,11 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: TAP, borderRadius: radius.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
+    minHeight: FIELD_H, borderRadius: radius.md + 2, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
-  compact: { minHeight: 40, paddingHorizontal: spacing.md },
+  compact: { minHeight: 40, paddingHorizontal: spacing.md, borderRadius: radius.md },
+  compactText: { fontSize: 14.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  text: { fontWeight: font.semibold, fontSize: font.size.md },
+  text: { fontWeight: font.bold, fontSize: 16.5, letterSpacing: 0.1 },
 });

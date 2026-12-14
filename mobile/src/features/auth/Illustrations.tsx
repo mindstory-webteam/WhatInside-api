@@ -1,118 +1,104 @@
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { Icon, type IconName } from '@/components/Icon';
+import { Illo, type IlloName } from '@/components/Illo';
+import { Txt } from '@/components/Txt';
+import { colors, shadow } from '@/theme/tokens';
 
-/** Flat onboarding illustrations, drawn in the brand palette (no image assets needed). */
-const C = {
-  bg: colors.secondarySoft, deep: colors.primary, leaf: colors.secondary, light: '#9BE08A', white: '#FFFFFF',
-  amber: colors.warningStrong, amberSoft: '#FFE7B3', red: '#E5484D', line: '#CFE3D4', ink: '#2C4A38',
-};
+/**
+ * Onboarding scenes built from the illustrated icon set: one big hero picture on a soft
+ * halo, with small floating "sticker" pictures and an info chip — the same 3D style as
+ * the Home and More screens.
+ */
+type Sticker = { illo: IlloName; x: number; y: number; s: number; rotate?: number };
+type Chip = { icon: IconName; text: string; tone: string; bg: string; x: number; y: number };
+
+function Scene({ size, hero, stickers, chip }: { size: number; hero: IlloName; stickers: Sticker[]; chip: Chip }) {
+  const h = size * 0.85;
+  return (
+    <View style={{ width: size, height: h }}>
+      <View style={[styles.halo, { width: h * 0.86, height: h * 0.86, borderRadius: h, left: (size - h * 0.86) / 2,
+        top: h * 0.07 }]} />
+      <View style={[styles.halo2, { width: h * 0.6, height: h * 0.6, borderRadius: h, left: (size - h * 0.6) / 2,
+        top: h * 0.2 }]} />
+      <View style={[styles.center, { left: (size - h * 0.58) / 2, top: h * 0.17 }]}>
+        <Illo name={hero} size={h * 0.58} />
+      </View>
+      {stickers.map((st) => (
+        <View key={st.illo} style={[styles.sticker, {
+          left: st.x * size, top: st.y * h, width: st.s * size, height: st.s * size, borderRadius: st.s * size * 0.32,
+          transform: [{ rotate: `${st.rotate ?? 0}deg` }],
+        }]}>
+          <Illo name={st.illo} size={st.s * size * 0.78} />
+        </View>
+      ))}
+      <View style={[styles.chip, { left: chip.x * size, top: chip.y * h }]}>
+        <View style={[styles.chipIcon, { backgroundColor: chip.bg }]}>
+          <Icon name={chip.icon} size={14} color={chip.tone} />
+        </View>
+        <Txt style={styles.chipText} numberOfLines={1}>{chip.text}</Txt>
+      </View>
+    </View>
+  );
+}
 
 export function FridgeArt({ size = 260 }: { size?: number }) {
+  const { t } = useTranslation();
   return (
-    <Svg width={size} height={size * 0.85} viewBox="0 0 260 220">
-      <Circle cx={130} cy={112} r={98} fill={C.bg} />
-      <Circle cx={212} cy={44} r={14} fill={C.light} opacity={0.6} />
-      <Circle cx={40} cy={176} r={9} fill={C.leaf} opacity={0.35} />
-      {/* fridge */}
-      <Rect x={78} y={30} width={104} height={168} rx={18} fill={C.white} stroke={C.deep} strokeWidth={4} />
-      <Path d="M78 86 H182" stroke={C.deep} strokeWidth={4} />
-      <Rect x={164} y={44} width={6} height={28} rx={3} fill={C.deep} />
-      <Rect x={164} y={100} width={6} height={36} rx={3} fill={C.deep} />
-      {/* shelves */}
-      <Path d="M90 132 H152 M90 168 H152" stroke={C.line} strokeWidth={3} strokeLinecap="round" />
-      {/* milk carton */}
-      <Path d="M96 112 l6 -10 h12 l6 10 v20 h-24 Z" fill={C.white} stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-      <Rect x={100} y={116} width={16} height={7} rx={2} fill={C.leaf} />
-      {/* jar */}
-      <Rect x={126} y={110} width={22} height={22} rx={6} fill={C.amberSoft} stroke={C.ink} strokeWidth={2.5} />
-      <Rect x={124} y={104} width={26} height={7} rx={3} fill={C.amber} />
-      {/* apple + veg */}
-      <Circle cx={104} cy={156} r={10} fill={C.red} />
-      <Path d="M104 146 q2 -6 8 -6" stroke={C.ink} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Rect x={122} y={146} width={26} height={20} rx={8} fill={C.light} stroke={C.ink} strokeWidth={2.5} />
-      {/* freezer snowflake */}
-      <G stroke={C.leaf} strokeWidth={3} strokeLinecap="round">
-        <Path d="M118 46 v24 M106 52 l24 12 M106 64 l24 -12" />
-      </G>
-      {/* date tag */}
-      <G>
-        <Rect x={170} y={140} width={66} height={30} rx={10} fill={C.deep} />
-        <Circle cx={184} cy={155} r={5} fill={C.light} />
-        <Rect x={194} y={150} width={32} height={4} rx={2} fill={C.white} />
-        <Rect x={194} y={158} width={20} height={4} rx={2} fill={C.light} />
-      </G>
-    </Svg>
+    <Scene size={size} hero="fridge"
+           stickers={[
+             { illo: 'milk', x: 0.06, y: 0.12, s: 0.2, rotate: -8 },
+             { illo: 'apple', x: 0.76, y: 0.08, s: 0.18, rotate: 10 },
+             { illo: 'bread', x: 0.04, y: 0.58, s: 0.19, rotate: 6 },
+             { illo: 'ice', x: 0.78, y: 0.44, s: 0.16, rotate: -6 },
+           ]}
+           chip={{ icon: 'check-circle-outline', text: t('onboarding.chip1'), tone: colors.primary, bg: colors.secondarySoft,
+             x: 0.58, y: 0.8 }} />
   );
 }
 
 export function ScanArt({ size = 260 }: { size?: number }) {
+  const { t } = useTranslation();
   return (
-    <Svg width={size} height={size * 0.85} viewBox="0 0 260 220">
-      <Circle cx={130} cy={112} r={98} fill={C.bg} />
-      <Circle cx={44} cy={52} r={12} fill={C.light} opacity={0.6} />
-      {/* phone */}
-      <Rect x={84} y={22} width={92} height={180} rx={20} fill={C.deep} />
-      <Rect x={92} y={34} width={76} height={156} rx={13} fill={C.white} />
-      {/* product label */}
-      <Rect x={102} y={56} width={56} height={84} rx={8} fill={C.amberSoft} />
-      <Rect x={110} y={66} width={40} height={6} rx={3} fill={C.ink} />
-      <Rect x={110} y={78} width={28} height={4} rx={2} fill={C.ink} opacity={0.5} />
-      <Rect x={110} y={88} width={34} height={4} rx={2} fill={C.ink} opacity={0.5} />
-      {/* highlighted expiry line */}
-      <Rect x={106} y={104} width={48} height={16} rx={4} fill={C.light} />
-      <Rect x={110} y={110} width={40} height={4} rx={2} fill={C.deep} />
-      <Rect x={110} y={126} width={22} height={4} rx={2} fill={C.ink} opacity={0.5} />
-      {/* scan frame */}
-      <G stroke={C.leaf} strokeWidth={4} strokeLinecap="round" fill="none">
-        <Path d="M98 64 v-12 h12 M150 52 h12 v12 M162 132 v12 h-12 M110 144 h-12 v-12" />
-      </G>
-      <Rect x={98} y={96} width={64} height={3} rx={1.5} fill={C.leaf} opacity={0.8} />
-      {/* result chip */}
-      <G>
-        <Rect x={150} y={150} width={84} height={34} rx={12} fill={C.white} stroke={C.line} strokeWidth={2} />
-        <Circle cx={168} cy={167} r={9} fill={C.leaf} />
-        <Path d="M163.5 167 l3 3 l6 -6" stroke={C.white} strokeWidth={2.5} fill="none" strokeLinecap="round"
-              strokeLinejoin="round" />
-        <Rect x={182} y={160} width={40} height={5} rx={2.5} fill={C.ink} />
-        <Rect x={182} y={170} width={26} height={4} rx={2} fill={C.ink} opacity={0.45} />
-      </G>
-    </Svg>
+    <Scene size={size} hero="scan"
+           stickers={[
+             { illo: 'barcode', x: 0.04, y: 0.14, s: 0.2, rotate: -10 },
+             { illo: 'calendar', x: 0.76, y: 0.1, s: 0.18, rotate: 8 },
+             { illo: 'sauce', x: 0.06, y: 0.6, s: 0.17, rotate: 6 },
+             { illo: 'cookie', x: 0.8, y: 0.5, s: 0.15, rotate: -8 },
+           ]}
+           chip={{ icon: 'calendar-month-outline', text: t('onboarding.chip2'), tone: colors.warning, bg: colors.warningSoft,
+             x: 0.5, y: 0.8 }} />
   );
 }
 
 export function ReminderArt({ size = 260 }: { size?: number }) {
+  const { t } = useTranslation();
   return (
-    <Svg width={size} height={size * 0.85} viewBox="0 0 260 220">
-      <Circle cx={130} cy={112} r={98} fill={C.bg} />
-      <Circle cx={218} cy={170} r={11} fill={C.light} opacity={0.6} />
-      {/* calendar */}
-      <Rect x={40} y={70} width={78} height={82} rx={14} fill={C.white} stroke={C.deep} strokeWidth={4} />
-      <Rect x={40} y={70} width={78} height={22} rx={11} fill={C.deep} />
-      <Rect x={40} y={82} width={78} height={10} fill={C.deep} />
-      <Rect x={58} y={62} width={6} height={16} rx={3} fill={C.ink} />
-      <Rect x={94} y={62} width={6} height={16} rx={3} fill={C.ink} />
-      {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => (
-        <Rect key={`${r}${c}`} x={52 + c * 15} y={102 + r * 15} width={9} height={9} rx={2.5}
-              fill={r === 1 && c === 2 ? C.amber : C.line} />
-      )))}
-      {/* bell */}
-      <G>
-        <Path d="M160 64 c-20 0 -32 16 -32 34 v22 l-10 14 h84 l-10 -14 v-22 c0 -18 -12 -34 -32 -34 z" fill={C.amber} />
-        <Path d="M150 140 a10 10 0 0 0 20 0" fill={C.amber} />
-        <Rect x={155} y={52} width={10} height={14} rx={5} fill={C.amber} />
-        <Path d="M196 72 q10 10 10 26 M124 72 q-10 10 -10 26" stroke={C.leaf} strokeWidth={4} fill="none"
-              strokeLinecap="round" />
-      </G>
-      {/* notification card */}
-      <G>
-        <Rect x={118} y={156} width={118} height={40} rx={13} fill={C.white} stroke={C.line} strokeWidth={2} />
-        <Rect x={128} y={166} width={20} height={20} rx={6} fill={C.deep} />
-        <Path d="M133 176 l4 4 l7 -8" stroke={C.white} strokeWidth={2.4} fill="none" strokeLinecap="round"
-              strokeLinejoin="round" />
-        <Rect x={156} y={168} width={66} height={5} rx={2.5} fill={C.ink} />
-        <Rect x={156} y={178} width={44} height={4} rx={2} fill={C.ink} opacity={0.45} />
-      </G>
-    </Svg>
+    <Scene size={size} hero="bell"
+           stickers={[
+             { illo: 'calendar', x: 0.05, y: 0.12, s: 0.2, rotate: -8 },
+             { illo: 'clock', x: 0.77, y: 0.1, s: 0.17, rotate: 8 },
+             { illo: 'leaf', x: 0.05, y: 0.6, s: 0.16, rotate: 10 },
+             { illo: 'milk', x: 0.79, y: 0.48, s: 0.16, rotate: -6 },
+           ]}
+           chip={{ icon: 'bell-ring-outline', text: t('onboarding.chip3'), tone: colors.danger, bg: colors.dangerSoft,
+             x: 0.48, y: 0.8 }} />
   );
 }
+
+const styles = StyleSheet.create({
+  halo: { position: 'absolute', backgroundColor: colors.secondarySoft },
+  halo2: { position: 'absolute', backgroundColor: '#CDEBD3', opacity: 0.7 },
+  center: { position: 'absolute' },
+  sticker: {
+    position: 'absolute', backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...shadow.card,
+  },
+  chip: {
+    position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFFFFF',
+    paddingLeft: 5, paddingRight: 12, paddingVertical: 5, borderRadius: 999, ...shadow.raised,
+  },
+  chipIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  chipText: { fontSize: 13, fontWeight: '700', color: colors.text },
+});

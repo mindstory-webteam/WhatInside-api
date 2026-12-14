@@ -1,4 +1,5 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStoreNative from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 import type { AuthTokens } from '@/api/types';
 
@@ -7,6 +8,13 @@ const ACCESS = 'wi.access';
 const REFRESH = 'wi.refresh';
 
 let memory: AuthTokens | null = null;
+
+/** Web previews have no keychain; fall back to sessionStorage there (native always uses SecureStore). */
+const SecureStore = Platform.OS === 'web' ? {
+  getItemAsync: async (k: string) => { try { return globalThis.sessionStorage?.getItem(k) ?? null; } catch { return null; } },
+  setItemAsync: async (k: string, v: string) => { try { globalThis.sessionStorage?.setItem(k, v); } catch { /* ignore */ } },
+  deleteItemAsync: async (k: string) => { try { globalThis.sessionStorage?.removeItem(k); } catch { /* ignore */ } },
+} : SecureStoreNative;
 
 export const tokenStorage = {
   async load(): Promise<AuthTokens | null> {

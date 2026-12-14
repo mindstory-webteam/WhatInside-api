@@ -58,6 +58,7 @@ export function LoginForm({ onSubmit, onForgot }: {
         <Controller control={control} name="email" render={({ field }) => (
           <TextField label={t('auth.email')} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur}
                      autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress"
+                     icon="email-outline" placeholder="you@example.com"
                      error={errors.email?.message && t(errors.email.message)} testID="login-email" />
         )} />
       )}
@@ -74,7 +75,7 @@ export function LoginForm({ onSubmit, onForgot }: {
           <Txt variant="label" style={{ color: colors.primary }}>{t('auth.forgot')}</Txt>
         </Pressable>
       ) : null}
-      <Button title={t('auth.login')} onPress={submit} loading={isSubmitting} testID="login-submit"
+      <Button title={t('auth.login')} iconRight="arrow-right" onPress={submit} loading={isSubmitting} testID="login-submit"
               style={{ marginTop: spacing.sm }} />
       <Pressable onPress={() => { clearErrors(); setServerError(null); setMode(mode === 'phone' ? 'email' : 'phone'); }}
                  hitSlop={8} style={{ alignSelf: 'center', paddingVertical: spacing.md }} accessibilityRole="button"

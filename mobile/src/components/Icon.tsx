@@ -62,6 +62,7 @@ import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Refrigerator from 'lucide-react-native/icons/refrigerator';
 import Save from 'lucide-react-native/icons/save';
 import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
+import ScanLine from 'lucide-react-native/icons/scan-line';
 import ScanText from 'lucide-react-native/icons/scan-text';
 import Search from 'lucide-react-native/icons/search';
 import Settings from 'lucide-react-native/icons/settings';
@@ -180,6 +181,7 @@ const ICONS = {
   'keyboard-outline': Keyboard,
   'leaf': Leaf,
   'line-scan': ScanText,
+  'scan-line': ScanLine,
   'logout': LogOut,
   'lotion-outline': Droplet,
   'magnify': Search,

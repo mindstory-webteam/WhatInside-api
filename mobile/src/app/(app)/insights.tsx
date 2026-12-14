@@ -22,8 +22,8 @@ function Metric({ label, value, tone = colors.primary }: { label: string; value:
 function MonthlyBars({ data }: { data: { month: string; added: number; consumed: number; discarded: number }[] }) {
   const max = Math.max(1, ...data.flatMap((d) => [d.added, d.consumed, d.discarded]));
   const series = [
-    { key: 'added', color: colors.info },
-    { key: 'consumed', color: colors.secondary },
+    { key: 'added', color: colors.primary },
+    { key: 'consumed', color: '#8FD18A' },
     { key: 'discarded', color: colors.danger },
   ] as const;
   return (

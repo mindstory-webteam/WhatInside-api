@@ -13,7 +13,7 @@ export function Card({ children, style, onPress, accessibilityLabel, testID }: {
   if (onPress) {
     return (
       <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress}
-                 style={({ pressed }) => [styles.card, style, pressed && { opacity: 0.9 }]}>
+                 style={({ pressed }) => [styles.card, style, pressed && styles.pressed]}>
         {children}
       </Pressable>
     );
@@ -22,5 +22,9 @@ export function Card({ children, style, onPress, accessibilityLabel, testID }: {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, ...shadow.card },
+  pressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
+  card: {
+    backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, ...shadow.card,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
+  },
 });

@@ -1,54 +1,87 @@
 import { router } from 'expo-router';
 import type React from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Icon, type IconName } from '@/components/Icon';
-import { Logo } from '@/components/Logo';
+import { BrandMark } from '@/components/BrandMark';
+import { Icon } from '@/components/Icon';
+import { Illo, type IlloName } from '@/components/Illo';
+import { KeyboardScrollProvider, useKeyboardAwareScroll } from '@/components/KeyboardAware';
 import { Txt } from '@/components/Txt';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { LANGUAGES, setLanguage, type LanguageCode } from '@/i18n';
+import { colors, radius, shadow, spacing } from '@/theme/tokens';
 
 /**
- * Shared layout for sign-in, sign-up and reset: a deep-green header with the brand,
- * a title and a short line, and a white sheet that holds the form.
+ * Shared layout for sign-in, sign-up and reset.
+ * A rounded green hero (back, language switch, brand tile, title) and a white form
+ * card that overlaps it — the same card/field language the rest of the app uses.
  */
-export function AuthShell({ title, subtitle, icon, children, footer, onBack, step }: {
-  title: string; subtitle?: string; icon?: IconName; children: React.ReactNode; footer?: React.ReactNode;
-  onBack?: () => void; step?: { current: number; total: number };
+export function AuthShell({ title, subtitle, illo, children, footer, onBack, step, showBack = true }: {
+  title: string; subtitle?: string; illo?: IlloName; children: React.ReactNode; footer?: React.ReactNode;
+  onBack?: () => void; step?: { current: number; total: number }; showBack?: boolean;
 }) {
+  const { t } = useTranslation();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/welcome')));
+  const { scrollRef, keyboard, context } = useKeyboardAwareScroll();
   return (
     <View style={styles.root}>
-      <SafeAreaView edges={['top']} style={styles.header}>
-        <View style={[styles.blob, styles.blobA]} />
-        <View style={[styles.blob, styles.blobB]} />
-        <View style={styles.topRow}>
-          <Pressable onPress={back} hitSlop={10} style={styles.back} accessibilityRole="button" accessibilityLabel="Back">
-            <Icon name="chevron-left" size={26} color={colors.textOnPrimary} />
-          </Pressable>
-          <Logo size={30} light />
-          <View style={styles.back} />
-        </View>
-        <View style={styles.heading}>
-          {icon ? <View style={styles.iconTile}><Icon name={icon} size={26} color={colors.primary} /></View> : null}
-          <Txt style={styles.title} accessibilityRole="header">{title}</Txt>
-          {subtitle ? <Txt style={styles.subtitle}>{subtitle}</Txt> : null}
-          {step ? (
-            <View style={styles.steps} accessibilityLabel={`Step ${step.current} of ${step.total}`}>
-              {Array.from({ length: step.total }).map((_, i) => (
-                <View key={i} style={[styles.stepDot, i < step.current && styles.stepOn]} />
-              ))}
-            </View>
-          ) : null}
-        </View>
-      </SafeAreaView>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView style={styles.sheet} contentContainerStyle={styles.sheetContent} keyboardShouldPersistTaps="handled"
-                    showsVerticalScrollIndicator={false}>
-          {children}
+      <KeyboardScrollProvider value={context}>
+        <ScrollView ref={scrollRef} contentContainerStyle={[styles.scroll, { paddingBottom: spacing.xxl + keyboard }]}
+                    keyboardShouldPersistTaps="handled" keyboardDismissMode="none"
+                    showsVerticalScrollIndicator={false} bounces={false}>
+          <View style={styles.hero}>
+            <View style={[styles.blob, styles.blobA]} />
+            <View style={[styles.blob, styles.blobB]} />
+            <SafeAreaView edges={['top']}>
+              <View style={styles.topRow}>
+                {showBack ? (
+                  <Pressable onPress={back} hitSlop={10} style={({ pressed }) => [styles.back, pressed && { opacity: 0.7 }]}
+                             accessibilityRole="button" accessibilityLabel="Back" testID="auth-back">
+                    <Icon name="chevron-left" size={24} color={colors.textOnPrimary} />
+                  </Pressable>
+                ) : <View />}
+                <LanguageToggle />
+              </View>
+              <View style={styles.heading}>
+                <View style={styles.tile}>
+                  {illo ? <Illo name={illo} size={54} />
+                    : <BrandMark size={46} />}
+                </View>
+                {step ? (
+                  <View style={styles.stepPill}>
+                    <Txt style={styles.stepText}>{t('auth.step', { current: step.current, total: step.total })}</Txt>
+                  </View>
+                ) : null}
+                <Txt style={styles.title} accessibilityRole="header">{title}</Txt>
+                {subtitle ? <Txt style={styles.subtitle}>{subtitle}</Txt> : null}
+              </View>
+            </SafeAreaView>
+          </View>
+          <View style={styles.card}>{children}</View>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardScrollProvider>
+    </View>
+  );
+}
+
+/** EN | മല switch — changes the app language immediately. */
+export function LanguageToggle() {
+  const { i18n } = useTranslation();
+  const current = (i18n.language as LanguageCode) ?? 'en';
+  return (
+    <View style={styles.lang} accessibilityRole="radiogroup" accessibilityLabel="Language">
+      {LANGUAGES.map((l) => {
+        const on = current === l.code;
+        return (
+          <Pressable key={l.code} onPress={() => setLanguage(l.code)} accessibilityRole="radio"
+                     accessibilityState={{ selected: on }} style={[styles.langOpt, on && styles.langOn]}
+                     testID={`lang-${l.code}`}>
+            <Txt style={[styles.langText, on && styles.langTextOn]}>{l.code === 'en' ? 'EN' : 'മല'}</Txt>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -60,36 +93,45 @@ export function AuthSwitch({ text, action, onPress, testID }: {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" hitSlop={8} style={styles.switch} testID={testID}>
       <Txt variant="muted">{text} </Txt>
-      <Txt variant="label" style={{ color: colors.primary }}>{action}</Txt>
+      <Txt variant="label" style={{ color: colors.primary, fontSize: 15 }}>{action}</Txt>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.primary },
+  root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  header: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl + 18, overflow: 'hidden' },
+  scroll: { flexGrow: 1, paddingBottom: spacing.xxl },
+  hero: {
+    backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingBottom: 64, overflow: 'hidden',
+    borderBottomLeftRadius: 36, borderBottomRightRadius: 36,
+  },
   blob: { position: 'absolute', borderRadius: 999, backgroundColor: colors.secondary },
-  blobA: { width: 220, height: 220, right: -80, top: -90, opacity: 0.22 },
-  blobB: { width: 140, height: 140, left: -60, bottom: -50, opacity: 0.14 },
+  blobA: { width: 240, height: 240, right: -90, top: -110, opacity: 0.2 },
+  blobB: { width: 160, height: 160, left: -70, bottom: -70, opacity: 0.12 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing.sm },
-  back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.12)' },
-  heading: { marginTop: spacing.xl, gap: 6 },
-  iconTile: {
-    width: 52, height: 52, borderRadius: 16, backgroundColor: colors.secondarySoft, alignItems: 'center',
-    justifyContent: 'center', marginBottom: spacing.sm,
+  back: {
+    width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
-  title: { color: colors.textOnPrimary, fontSize: 30, fontWeight: '800', letterSpacing: -0.3 },
-  subtitle: { color: '#D3EBD9', fontSize: 15.5, lineHeight: 22 },
-  steps: { flexDirection: 'row', gap: 6, marginTop: spacing.sm },
-  stepDot: { width: 26, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)' },
-  stepOn: { backgroundColor: '#9BE08A' },
-  sheet: {
-    flex: 1, backgroundColor: colors.background, borderTopLeftRadius: radius.xl + 6, borderTopRightRadius: radius.xl + 6,
-    marginTop: -22,
+  heading: { alignItems: 'center', marginTop: spacing.md, gap: 6 },
+  tile: {
+    width: 68, height: 68, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center',
+    marginBottom: spacing.sm, ...shadow.raised,
   },
-  sheetContent: { padding: spacing.lg, paddingTop: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxl * 2 },
-  footer: { marginTop: spacing.md, alignItems: 'center' },
+  stepPill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: 'rgba(155,224,138,0.22)' },
+  stepText: { color: '#BFEFB2', fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
+  title: { color: colors.textOnPrimary, fontSize: 28, fontWeight: '800', letterSpacing: -0.3, textAlign: 'center' },
+  subtitle: { color: '#CFE6D6', fontSize: 15, lineHeight: 21, textAlign: 'center', maxWidth: 320 },
+  card: {
+    marginTop: -40, marginHorizontal: spacing.lg, backgroundColor: colors.surface, borderRadius: radius.xl,
+    padding: spacing.lg, paddingTop: spacing.lg + 4, gap: spacing.sm, ...shadow.raised,
+  },
+  footer: { marginTop: spacing.lg, alignItems: 'center', paddingHorizontal: spacing.lg, gap: spacing.sm },
   switch: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', paddingVertical: spacing.sm },
+  lang: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: radius.pill, padding: 3 },
+  langOpt: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, minWidth: 42, alignItems: 'center' },
+  langOn: { backgroundColor: colors.surface },
+  langText: { color: '#D6EBDD', fontSize: 13, fontWeight: '700' },
+  langTextOn: { color: colors.primary },
 });

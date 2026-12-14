@@ -7,6 +7,7 @@ import { colors, spacing } from '@/theme/tokens';
 
 import { Button } from './Button';
 import { Txt } from './Txt';
+import { Illo, type IlloName } from './Illo';
 import { Icon, type IconName } from './Icon';
 
 export function LoadingState({ label }: { label?: string }) {
@@ -19,15 +20,21 @@ export function LoadingState({ label }: { label?: string }) {
   );
 }
 
-export function EmptyState({ icon = 'basket-outline', title, body, action }: {
+const ICON_TO_ILLO: Partial<Record<string, IlloName>> = {
+  'bell-outline': 'bell', 'check-circle-outline': 'leaf', 'basket-outline': 'cart', 'cart-outline': 'cart',
+  'magnify': 'search', 'calendar-question': 'calendar',
+};
+
+export function EmptyState({ icon = 'basket-outline', illo, title, body, action }: {
   icon?: IconName;
+  illo?: IlloName;
   title: string;
   body?: string;
   action?: React.ReactNode;
 }) {
   return (
     <View style={styles.center}>
-      <View style={styles.iconWrap}><Icon name={icon} size={40} color={colors.secondary} /></View>
+      <View style={styles.iconWrap}><Illo name={illo ?? ICON_TO_ILLO[icon] ?? 'box'} size={64} /></View>
       <Txt variant="heading" style={styles.text}>{title}</Txt>
       {body ? <Txt variant="muted" style={styles.text}>{body}</Txt> : null}
       {action}
@@ -64,7 +71,7 @@ export function InlineError({ message }: { message?: string | null }) {
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.md, minHeight: 240 },
   iconWrap: {
-    width: 80, height: 80, borderRadius: 40, backgroundColor: colors.secondarySoft, alignItems: 'center',
+    width: 104, height: 104, borderRadius: 52, backgroundColor: colors.field, alignItems: 'center',
     justifyContent: 'center',
   },
   text: { textAlign: 'center' },

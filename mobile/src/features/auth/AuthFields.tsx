@@ -2,10 +2,11 @@ import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { FieldChrome } from '@/components/TextField';
+import { useRevealOnFocus } from '@/components/KeyboardAware';
+import { FieldChrome, InputShell } from '@/components/TextField';
 import { Txt } from '@/components/Txt';
 import { COUNTRY_CODE, formatNational, nationalDigits } from '@/lib/phone';
-import { colors, fonts, radius, spacing, TAP } from '@/theme/tokens';
+import { colors, FIELD_H, fonts, radius, spacing } from '@/theme/tokens';
 
 /** Mobile number with a fixed +91 prefix. ``value`` holds the 10 national digits. */
 export const PhoneField = forwardRef<TextInput, {
@@ -13,13 +14,16 @@ export const PhoneField = forwardRef<TextInput, {
   onSubmitEditing?: () => void; testID?: string; autoFocus?: boolean; editable?: boolean;
 }>(function PhoneField({ label, value, onChange, error, hint, onSubmitEditing, testID, autoFocus, editable = true }, ref) {
   const [focused, setFocused] = useState(false);
+  const reveal = useRevealOnFocus();
   return (
     <FieldChrome label={label} error={error} hint={hint}>
-      <View style={[styles.box, focused && styles.focused, !!error && styles.errorBox, !editable && styles.disabled]}>
-        <View style={styles.prefix}>
-          <Txt style={styles.flag}>🇮🇳</Txt>
-          <Txt style={styles.prefixText}>{COUNTRY_CODE}</Txt>
-        </View>
+      <InputShell error={error} focused={focused} disabled={!editable}
+                  leading={(
+                    <View style={[styles.prefix, focused && styles.prefixFocused]}>
+                      <Txt style={styles.flag}>🇮🇳</Txt>
+                      <Txt style={styles.prefixText}>{COUNTRY_CODE}</Txt>
+                    </View>
+                  )}>
         <TextInput
           ref={ref}
           value={formatNational(value)}
@@ -31,7 +35,7 @@ export const PhoneField = forwardRef<TextInput, {
           placeholder="98765 43210"
           placeholderTextColor={colors.textMuted}
           style={styles.input}
-          onFocus={() => setFocused(true)}
+          onFocus={() => { setFocused(true); reveal(); }}
           onBlur={() => setFocused(false)}
           onSubmitEditing={onSubmitEditing}
           returnKeyType="next"
@@ -41,7 +45,7 @@ export const PhoneField = forwardRef<TextInput, {
           editable={editable}
           maxFontSizeMultiplier={1.4}
         />
-      </View>
+      </InputShell>
     </FieldChrome>
   );
 });
@@ -51,10 +55,16 @@ export const PasswordField = forwardRef<TextInput, TextInputProps & { label: str
   function PasswordField({ label, error, hint, style, ...rest }, ref) {
     const [visible, setVisible] = useState(false);
     const [focused, setFocused] = useState(false);
+  const reveal = useRevealOnFocus();
     return (
       <FieldChrome label={label} error={error} hint={hint}>
-        <View style={[styles.box, focused && styles.focused, !!error && styles.errorBox]}>
-          <View style={styles.leading}><Icon name="lock-outline" size={20} color={colors.textMuted} /></View>
+        <InputShell error={error} focused={focused} icon="lock-outline"
+                    trailing={(
+                      <Pressable onPress={() => setVisible((v) => !v)} hitSlop={10} style={styles.trailing}
+                                 accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}>
+                        <Icon name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textMuted} />
+                      </Pressable>
+                    )}>
           <TextInput
             ref={ref}
             secureTextEntry={!visible}
@@ -64,15 +74,11 @@ export const PasswordField = forwardRef<TextInput, TextInputProps & { label: str
             accessibilityLabel={label}
             maxFontSizeMultiplier={1.4}
             {...rest}
-            onFocus={(e) => { setFocused(true); rest.onFocus?.(e); }}
+            onFocus={(e) => { setFocused(true); reveal(); rest.onFocus?.(e); }}
             onBlur={(e) => { setFocused(false); rest.onBlur?.(e); }}
             style={[styles.input, style]}
           />
-          <Pressable onPress={() => setVisible((v) => !v)} hitSlop={10} style={styles.trailing}
-                     accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}>
-            <Icon name={visible ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.textMuted} />
-          </Pressable>
-        </View>
+        </InputShell>
       </FieldChrome>
     );
   },
@@ -84,6 +90,7 @@ export function OtpField({ value, onChange, length = 6, error, autoFocus = true,
 }) {
   const input = useRef<TextInput>(null);
   const [focused, setFocused] = useState(false);
+  const reveal = useRevealOnFocus();
   const digits = value.split('');
   return (
     <View style={{ gap: spacing.sm }}>
@@ -107,7 +114,7 @@ export function OtpField({ value, onChange, length = 6, error, autoFocus = true,
         autoComplete="sms-otp"
         maxLength={length}
         autoFocus={autoFocus}
-        onFocus={() => setFocused(true)}
+        onFocus={() => { setFocused(true); reveal(); }}
         onBlur={() => setFocused(false)}
         style={styles.hidden}
         caretHidden
@@ -158,29 +165,24 @@ export function DevCodeNotice({ code, onUse, label, useLabel }: {
 }
 
 const styles = StyleSheet.create({
-  box: {
-    minHeight: TAP + 6, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface,
-    flexDirection: 'row', alignItems: 'center', overflow: 'hidden',
-  },
-  focused: { borderColor: colors.primary },
+  focused: { borderColor: colors.primary, backgroundColor: colors.fieldFocus },
   errorBox: { borderColor: colors.danger },
-  disabled: { backgroundColor: colors.surfaceMuted },
   prefix: {
     flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, alignSelf: 'stretch',
-    backgroundColor: colors.surfaceMuted, borderRightWidth: 1, borderRightColor: colors.border,
+    borderRightWidth: 1.5, borderRightColor: colors.border,
   },
+  prefixFocused: { borderRightColor: colors.secondarySoft },
   flag: { fontSize: 18, lineHeight: 22 },
   prefixText: { fontSize: 16.5, fontWeight: '600', color: colors.text },
-  leading: { paddingLeft: spacing.md },
   trailing: { paddingHorizontal: spacing.md, alignSelf: 'stretch', justifyContent: 'center' },
   input: {
-    flex: 1, paddingHorizontal: spacing.md, fontSize: 17, fontFamily: fonts.medium, color: colors.text, letterSpacing: 0.4,
-    minHeight: TAP + 4,
+    flex: 1, minWidth: 0, paddingHorizontal: spacing.sm + 2, fontSize: 16.5, fontFamily: fonts.medium, color: colors.text,
+    letterSpacing: 0.3, minHeight: FIELD_H - 3,
   },
   otpRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   otpBox: {
     flex: 1, aspectRatio: 0.86, maxWidth: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.border,
-    backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: colors.field, alignItems: 'center', justifyContent: 'center',
   },
   otpFilled: { borderColor: colors.secondary, backgroundColor: colors.secondarySoft },
   otpDigit: { fontSize: 24, fontWeight: '700', color: colors.text },
