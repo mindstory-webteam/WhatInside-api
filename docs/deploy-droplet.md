@@ -33,7 +33,7 @@ cd /srv/whatinside
 ## 4. Create the settings file
 
 ```bash
-deploy/scripts/make-ip-env.sh 159.65.148.196
+bash deploy/scripts/make-ip-env.sh 159.65.148.196
 ```
 
 This writes `deploy/.env.prod` with new random secrets and:
