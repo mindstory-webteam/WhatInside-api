@@ -9,7 +9,7 @@ WhatInside tracks what's in your refrigerator, freezer and pantry, reads product
 | `backend/` | Python 3.13 · Django 5.1 · Django REST Framework · PostgreSQL 16 · Simple JWT · drf-spectacular · Celery + Redis · Gunicorn · optional Tesseract OCR |
 | `mobile/` | Expo SDK 57 · React Native 0.86 · TypeScript · Expo Router · TanStack Query · React Hook Form + Zod · SecureStore · Expo Camera · Google ML Kit text recognition · Expo Notifications · i18next (English, Malayalam) |
 | `deploy/` | Nginx (HTTPS, Let's Encrypt), production Compose env, backup/restore scripts |
-| `docs/` | [API](docs/api.md) · [OpenAPI schema](docs/openapi.yaml) · [Mobile builds](docs/mobile.md) · [Deployment](docs/deployment.md) · [Troubleshooting](docs/troubleshooting.md) |
+| `docs/` | [API](docs/api.md) · [OpenAPI schema](docs/openapi.yaml) · [Mobile builds](docs/mobile.md) · [Deployment](docs/deployment.md) · [Droplet (IP) deploy](docs/deploy-droplet.md) · [Troubleshooting](docs/troubleshooting.md) |
 
 ---
 
