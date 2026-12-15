@@ -2,6 +2,8 @@
 from datetime import timedelta
 from pathlib import Path
 
+from corsheaders.defaults import default_headers as default_cors_headers
+
 import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -136,6 +138,8 @@ SPECTACULAR_SETTINGS = {
 }
 
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
+# Browser clients send the active household in a custom header; let CORS preflights allow it.
+CORS_ALLOW_HEADERS = (*default_cors_headers, "x-household-id")
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")

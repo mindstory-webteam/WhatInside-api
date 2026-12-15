@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Pressable, type TextInput, View } from 'react-native';
+import { Pressable, type TextInputInstance, View } from 'react-native';
 
 import { ApiError, errorMessage } from '@/api/client';
 import { Button } from '@/components/Button';
@@ -28,7 +28,7 @@ export function LoginForm({ onSubmit, onForgot }: {
   const modeRef = useRef(mode); // the resolver reads the current mode through this
   const setMode = (m: 'phone' | 'email') => { modeRef.current = m; setModeState(m); };
   const [serverError, setServerError] = useState<string | null>(null);
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const { control, handleSubmit, formState: { errors, isSubmitting }, clearErrors } = useForm<Values>({
     resolver: (values, ctx, opts) => (modeRef.current === 'phone'
       ? zodResolver(loginSchema)(values, ctx, opts as never)
@@ -67,7 +67,7 @@ export function LoginForm({ onSubmit, onForgot }: {
                        onBlur={field.onBlur} autoComplete="password" textContentType="password"
                        placeholder="••••••••" returnKeyType="go"
                        error={errors.password?.message && t(errors.password.message)} testID="login-password"
-                       onSubmitEditing={submit} />
+                       onSubmitEditing={() => void submit()} />
       )} />
       {onForgot ? (
         <Pressable onPress={onForgot} hitSlop={8} style={{ alignSelf: 'flex-end', paddingVertical: spacing.xs }}

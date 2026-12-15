@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { TextInput } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 
 import { ApiError, errorMessage } from '@/api/client';
 import { authApi } from '@/api/endpoints';
@@ -30,8 +30,8 @@ export default function Register() {
   const [sent, setSent] = useState<OtpResponse | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const phoneRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
+  const phoneRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const { control, handleSubmit, setError, getValues, formState: { errors } } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: { name: '', phone: '', password: '' },
@@ -126,7 +126,7 @@ export default function Register() {
         <PasswordField ref={passwordRef} label={t('auth.password')} value={field.value} onChangeText={field.onChange}
                        autoComplete="new-password" textContentType="newPassword" hint={t('auth.passwordHint')}
                        placeholder={t('auth.passwordPlaceholder')}
-                       returnKeyType="go" onSubmitEditing={onDetails} testID="register-password"
+                       returnKeyType="go" onSubmitEditing={() => void onDetails()} testID="register-password"
                        error={errors.password?.message && (errors.password.message.startsWith('validation.')
                          ? t(errors.password.message) : errors.password.message)} />
       )} />

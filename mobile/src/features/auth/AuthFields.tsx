@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps, type TextInputInstance } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { useRevealOnFocus } from '@/components/KeyboardAware';
@@ -9,7 +9,7 @@ import { COUNTRY_CODE, formatNational, nationalDigits } from '@/lib/phone';
 import { colors, FIELD_H, fonts, radius, spacing } from '@/theme/tokens';
 
 /** Mobile number with a fixed +91 prefix. ``value`` holds the 10 national digits. */
-export const PhoneField = forwardRef<TextInput, {
+export const PhoneField = forwardRef<TextInputInstance, {
   label: string; value: string; onChange: (digits: string) => void; error?: string; hint?: string;
   onSubmitEditing?: () => void; testID?: string; autoFocus?: boolean; editable?: boolean;
 }>(function PhoneField({ label, value, onChange, error, hint, onSubmitEditing, testID, autoFocus, editable = true }, ref) {
@@ -51,7 +51,7 @@ export const PhoneField = forwardRef<TextInput, {
 });
 
 /** Password with a show/hide toggle. */
-export const PasswordField = forwardRef<TextInput, TextInputProps & { label: string; error?: string; hint?: string }>(
+export const PasswordField = forwardRef<TextInputInstance, TextInputProps & { label: string; error?: string; hint?: string }>(
   function PasswordField({ label, error, hint, style, ...rest }, ref) {
     const [visible, setVisible] = useState(false);
     const [focused, setFocused] = useState(false);
@@ -88,7 +88,7 @@ export const PasswordField = forwardRef<TextInput, TextInputProps & { label: str
 export function OtpField({ value, onChange, length = 6, error, autoFocus = true, testID }: {
   value: string; onChange: (code: string) => void; length?: number; error?: string; autoFocus?: boolean; testID?: string;
 }) {
-  const input = useRef<TextInput>(null);
+  const input = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const reveal = useRevealOnFocus();
   const digits = value.split('');

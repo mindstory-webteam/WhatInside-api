@@ -1,6 +1,6 @@
 # Mobile app — development, builds and native setup
 
-The app lives in `mobile/` (Expo SDK 57, Expo Router, TypeScript). Routes are in `src/app/`; everything else (API client, components, features, i18n) is under `src/`.
+The app lives in `mobile/` (Expo SDK 58, Expo Router, TypeScript). Routes are in `src/app/`; everything else (API client, components, features, i18n) is under `src/`.
 
 ```
 src/app/(auth)/        welcome (splash + onboarding), login, register, forgot/reset password

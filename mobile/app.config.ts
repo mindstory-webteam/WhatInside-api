@@ -22,7 +22,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       : base.ios,
     plugins: [
       ...(base.plugins ?? []),
-      ['expo-build-properties', { android: { usesCleartextTraffic: allowHttp } }],
+      // SDK 58 turns on R8 code shrinking for Android release builds by default; keep it off so
+      // native libraries that rely on reflection (ML Kit text recognition) keep working.
+      ['expo-build-properties', { android: { usesCleartextTraffic: allowHttp, enableMinifyInReleaseBuilds: false } }],
     ],
     extra: {
       ...config.extra,

@@ -108,7 +108,7 @@ export default function ForgotPassword() {
         <Controller control={control} name="confirm" render={({ field }) => (
           <PasswordField label={t('auth.confirmPassword')} value={field.value} onChangeText={field.onChange}
                          autoComplete="new-password" textContentType="newPassword" returnKeyType="go"
-                         onSubmitEditing={reset} error={tr(errors.confirm?.message)} testID="reset-confirm" />
+                         onSubmitEditing={() => void reset()} error={tr(errors.confirm?.message)} testID="reset-confirm" />
         )} />
         <Button title={t('auth.updatePassword')} onPress={reset} loading={busy} testID="reset-submit" />
       </AuthShell>

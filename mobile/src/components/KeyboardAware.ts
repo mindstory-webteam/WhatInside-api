@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Keyboard, Platform, TextInput, type ScrollView } from 'react-native';
+import { Keyboard, Platform, TextInput, type HostInstance, type ScrollViewInstance } from 'react-native';
 
 /**
  * Keeps the focused input visible above the on-screen keyboard.
@@ -9,7 +9,7 @@ import { Keyboard, Platform, TextInput, type ScrollView } from 'react-native';
  * Instead we: (1) add the keyboard height as extra bottom space inside the ScrollView,
  * and (2) scroll the focused field into view whenever it gains focus or the keyboard opens.
  */
-type Ctx = { reveal: (input?: TextInput | null) => void };
+type Ctx = { reveal: (input?: HostInstance | null) => void };
 const KeyboardScrollContext = createContext<Ctx>({ reveal: () => undefined });
 
 export const KeyboardScrollProvider = KeyboardScrollContext.Provider;
@@ -31,11 +31,11 @@ export function useKeyboardHeight() {
 
 /** Use inside a screen that owns a ScrollView. Returns the ref, bottom padding and the context provider. */
 export function useKeyboardAwareScroll(extraOffset = 32) {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const keyboard = useKeyboardHeight();
 
-  const reveal = useCallback((input?: TextInput | null) => {
-    const target = input ?? (TextInput.State.currentlyFocusedInput?.() as TextInput | null);
+  const reveal = useCallback((input?: HostInstance | null) => {
+    const target = input ?? (TextInput.State.currentlyFocusedInput?.() ?? null);
     const scroll = scrollRef.current as unknown as {
       scrollResponderScrollNativeHandleToKeyboard?: (n: unknown, offset: number, preventNegative: boolean) => void;
     } | null;

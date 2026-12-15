@@ -97,7 +97,7 @@ export default function Inventory() {
           onEndReachedThreshold={0.4}
           refreshing={list.isRefetching && !list.isFetchingNextPage}
           onRefresh={() => list.refetch()}
-          ListFooterComponent={list.isFetchingNextPage ? <LoadingState /> : null}
+          ListFooterComponent={list.isFetchingNextPage ? <LoadingState /> : undefined}
           ListEmptyComponent={
             <EmptyState title={t('inventory.empty')} body={t('inventory.emptyBody')}
                         action={<Button title={t('add.title')} icon="plus" onPress={() => router.push('/add')} />} />

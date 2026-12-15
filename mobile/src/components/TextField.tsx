@@ -1,6 +1,6 @@
 import type React from 'react';
 import { forwardRef, useState } from 'react';
-import { StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle, type TextInputInstance } from 'react-native';
 
 import { colors, FIELD_H, fonts, radius, spacing } from '@/theme/tokens';
 
@@ -69,7 +69,7 @@ export function InputShell({ error, uncertain, focused, leading, icon, trailing,
   );
 }
 
-export const TextField = forwardRef<TextInput, TextInputProps & FieldChromeProps & {
+export const TextField = forwardRef<TextInputInstance, TextInputProps & FieldChromeProps & {
   icon?: IconName; trailing?: React.ReactNode;
 }>(function TextField({ label, error, hint, uncertain, required, style, icon, trailing, editable = true, ...rest }, ref) {
   const [focused, setFocused] = useState(false);

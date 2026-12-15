@@ -56,7 +56,7 @@ function barPath(w: number, h = BAR_H) {
   ].join(' ');
 }
 
-export function FloatingTabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
+export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { t } = useTranslation();
   const keyboard = useKeyboardHeight();
   const [width, setWidth] = useState(0);
@@ -66,12 +66,12 @@ export function FloatingTabBar({ state, descriptors, navigation, insets }: Botto
   const tab = (i: number) => {
     const route = state.routes[i];
     const focused = state.index === i;
-    const { options } = descriptors[route.key];
+    const options = descriptors[route.key]?.options ?? {};
     const color = focused ? colors.primary : INACTIVE;
     const label = typeof options.title === 'string' ? options.title : route.name;
     const onPress = () => {
-      const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-      if (!focused && !e.defaultPrevented) navigation.navigate(route.name, route.params);
+      const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+      if (!focused && !e.defaultPrevented) navigateToTab(route.key);
     };
     return (
       <Pressable key={route.key} onPress={onPress} testID={`tab-${route.name}`}
