@@ -83,7 +83,7 @@ export default function Register() {
   if (step === 'verify') {
     const phone = formatPhone(toE164(getValues('phone')));
     return (
-      <AuthShell title={t('auth.verifyTitle')} subtitle={t('auth.verifySubtitle', { phone })} illo="message"
+      <AuthShell title={t('auth.verifyTitle')} subtitle={t(sent?.channel === 'whatsapp' ? 'auth.verifySubtitleWhatsapp' : 'auth.verifySubtitle', { phone })} illo="message"
                  step={{ current: 2, total: 2 }} onBack={() => setStep('details')}>
         <InlineError message={serverError} />
         <DevCodeNotice code={sent?.dev_code} label={t('auth.devCode')} useLabel={t('auth.useCode')} onUse={setOtp} />

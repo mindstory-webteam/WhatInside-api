@@ -154,7 +154,7 @@ PASSWORD_RESET_URL = env("PASSWORD_RESET_URL", default="whatinside://reset-passw
 # --- Mobile-number accounts & SMS one-time codes ---------------------------------
 AUTHENTICATION_BACKENDS = ["apps.accounts.backends.PhoneOrEmailBackend"]
 DEFAULT_PHONE_COUNTRY_CODE = env("DEFAULT_PHONE_COUNTRY_CODE", default="91")
-SMS_BACKEND = env("SMS_BACKEND", default="console")  # console | msg91 | twilio
+SMS_BACKEND = env("SMS_BACKEND", default="console")  # console | msg91 | twilio | whatsapp
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = env.int("OTP_TTL_SECONDS", default=600)
 OTP_RESEND_SECONDS = env.int("OTP_RESEND_SECONDS", default=30)
@@ -169,6 +169,12 @@ MSG91_OTP_VAR = env("MSG91_OTP_VAR", default="otp")
 TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", default="")
 TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
 TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
+# WhatsApp Cloud API (Meta) — see docs/whatsapp-otp.md
+WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN", default="")
+WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", default="")
+WHATSAPP_TEMPLATE_NAME = env("WHATSAPP_TEMPLATE_NAME", default="whatinside_otp")
+WHATSAPP_TEMPLATE_LANG = env("WHATSAPP_TEMPLATE_LANG", default="en")
+WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", default="v25.0")
 
 # Celery (only used for scheduled notification dispatch)
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")

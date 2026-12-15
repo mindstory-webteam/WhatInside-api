@@ -6,6 +6,8 @@
   for testing a server before an SMS provider is set up.
 * ``msg91``  – MSG91 OTP/Flow API (common in India; needs a DLT-approved template).
 * ``twilio`` – Twilio Programmable SMS.
+* ``whatsapp`` – Meta WhatsApp Cloud API, using an approved AUTHENTICATION template
+  with a "Copy code" button (the code goes to the user's WhatsApp, not SMS).
 
 Providers are called with a short timeout; failures raise ``SmsError`` so the API can
 tell the user to try again instead of silently pretending the code was sent.
@@ -42,6 +44,8 @@ def send_otp_sms(phone: str, code: str, purpose: str) -> None:
             _msg91(phone, code)
         elif backend == "twilio":
             _twilio(phone, otp_message(code, purpose))
+        elif backend == "whatsapp":
+            _whatsapp(phone, code)
         else:
             raise SmsError(f"Unknown SMS_BACKEND '{backend}'")
     except requests.RequestException as exc:
@@ -73,3 +77,34 @@ def _twilio(phone: str, body: str) -> None:
     )
     if res.status_code >= 400:
         raise SmsError(f"Twilio error {res.status_code}: {res.text[:200]}")
+
+
+def _whatsapp(phone: str, code: str) -> None:
+    """Send an approved copy-code authentication template through the WhatsApp Cloud API.
+
+    The code appears twice: once in the message body and once as the copy-code button's
+    parameter (WhatsApp turns the OTP button into a URL button with index 0).
+    """
+    if not (settings.WHATSAPP_ACCESS_TOKEN and settings.WHATSAPP_PHONE_NUMBER_ID):
+        raise SmsError("WhatsApp is not configured (WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID).")
+    url = (f"https://graph.facebook.com/{settings.WHATSAPP_API_VERSION}/"
+           f"{settings.WHATSAPP_PHONE_NUMBER_ID}/messages")
+    payload = {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": phone.lstrip("+"),
+        "type": "template",
+        "template": {
+            "name": settings.WHATSAPP_TEMPLATE_NAME,
+            "language": {"code": settings.WHATSAPP_TEMPLATE_LANG},
+            "components": [
+                {"type": "body", "parameters": [{"type": "text", "text": code}]},
+                {"type": "button", "sub_type": "url", "index": "0",
+                 "parameters": [{"type": "text", "text": code}]},
+            ],
+        },
+    }
+    res = requests.post(url, json=payload, timeout=TIMEOUT,
+                        headers={"Authorization": f"Bearer {settings.WHATSAPP_ACCESS_TOKEN}"})
+    if res.status_code >= 400:
+        raise SmsError(f"WhatsApp error {res.status_code}: {res.text[:300]}")

@@ -88,7 +88,8 @@ export default function ForgotPassword() {
   if (step === 'reset') {
     return (
       <AuthShell title={t('auth.resetCodeTitle')} illo="key" step={{ current: 2, total: 2 }}
-                 subtitle={t('auth.resetCodeSubtitle', { phone: formatPhone(toE164(phone)) })}
+                 subtitle={t(sent?.channel === 'whatsapp' ? 'auth.resetCodeSubtitleWhatsapp' : 'auth.resetCodeSubtitle',
+                   { phone: formatPhone(toE164(phone)) })}
                  onBack={() => setStep('phone')}>
         <InlineError message={serverError} />
         <DevCodeNotice code={sent?.dev_code} label={t('auth.devCode')} useLabel={t('auth.useCode')}

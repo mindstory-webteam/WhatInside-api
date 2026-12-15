@@ -54,7 +54,8 @@ def request_otp(phone: str, purpose: str) -> dict:
 
     now = timezone.now()
     result = {"sent_to": mask_phone(phone), "resend_in": settings.OTP_RESEND_SECONDS,
-              "expires_in": settings.OTP_TTL_SECONDS}
+              "expires_in": settings.OTP_TTL_SECONDS,
+              "channel": "whatsapp" if settings.SMS_BACKEND == "whatsapp" else "sms"}
     if purpose == OtpPurpose.REGISTER and User.objects.filter(phone=phone).exists():
         raise DomainError("This mobile number already has an account. Sign in instead.", code="phone_taken")
     if purpose == OtpPurpose.RESET and not User.objects.filter(phone=phone, is_active=True).exists():
@@ -76,7 +77,9 @@ def request_otp(phone: str, purpose: str) -> dict:
     try:
         send_otp_sms(phone, code, purpose)
     except SmsError as exc:
-        raise OtpSendFailed(str(exc)) from exc
+        # Provider details go to the log only; the user gets a plain message.
+        logger.error("OTP delivery failed: %s", exc)
+        raise OtpSendFailed("We couldn't send the code right now. Please try again in a minute.") from exc
     if settings.OTP_DEBUG_RETURN_CODE:
         result["dev_code"] = code
     return result

@@ -238,3 +238,56 @@ def test_account_deletion_transfers_shared_household(user, household, make_user,
     household.refresh_from_db()
     assert household.owner == partner
     assert HouseholdMembership.objects.get(household=household, user=partner).role == "owner"
+
+
+class _FakeResponse:
+    def __init__(self, status_code, text="{}"):
+        self.status_code, self.text = status_code, text
+
+
+def test_whatsapp_otp_sends_copy_code_template(settings, monkeypatch):
+    from apps.accounts import sms
+
+    settings.SMS_BACKEND = "whatsapp"
+    settings.WHATSAPP_ACCESS_TOKEN = "token-123"
+    settings.WHATSAPP_PHONE_NUMBER_ID = "1055"
+    settings.WHATSAPP_TEMPLATE_NAME = "whatinside_otp"
+    settings.WHATSAPP_TEMPLATE_LANG = "en"
+    settings.WHATSAPP_API_VERSION = "v25.0"
+    calls = []
+
+    def fake_post(url, json=None, timeout=None, headers=None):
+        calls.append({"url": url, "json": json, "headers": headers})
+        return _FakeResponse(200)
+
+    monkeypatch.setattr(sms.requests, "post", fake_post)
+    r = send_code(APIClient())
+    assert r.status_code == 202 and r.data["channel"] == "whatsapp"
+    (call,) = calls
+    assert call["url"] == "https://graph.facebook.com/v25.0/1055/messages"
+    assert call["headers"]["Authorization"] == "Bearer token-123"
+    body = call["json"]
+    assert body["to"] == "919812345678" and body["type"] == "template"
+    assert body["template"]["name"] == "whatinside_otp"
+    body_code = body["template"]["components"][0]["parameters"][0]["text"]
+    button = body["template"]["components"][1]
+    assert re.fullmatch(r"\d{6}", body_code)
+    assert button["sub_type"] == "url" and button["parameters"][0]["text"] == body_code
+
+
+def test_whatsapp_error_is_reported_not_crashed(settings, monkeypatch):
+    from apps.accounts import sms
+
+    settings.SMS_BACKEND = "whatsapp"
+    settings.WHATSAPP_ACCESS_TOKEN = "token-123"
+    settings.WHATSAPP_PHONE_NUMBER_ID = "1055"
+    monkeypatch.setattr(sms.requests, "post", lambda *a, **k: _FakeResponse(400, '{"error":{"message":"bad"}}'))
+    r = send_code(APIClient())
+    assert r.status_code == 503 and r.data["error"]["code"] == "sms_failed"
+
+
+def test_whatsapp_missing_config_is_reported(settings):
+    settings.SMS_BACKEND = "whatsapp"
+    settings.WHATSAPP_ACCESS_TOKEN = ""
+    r = send_code(APIClient())
+    assert r.status_code == 503
