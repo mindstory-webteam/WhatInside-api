@@ -1,5 +1,8 @@
 # Rendered by the nginx image's envsubst step (API_DOMAIN comes from the environment).
-upstream whatinside_api { server api:8000; }
+# Resolve the api container through Docker's DNS on every request (cached 10s) instead of
+# once at startup: otherwise recreating the api container (`dc up -d api`) gives it a new
+# IP and nginx keeps proxying to the old one -> 502 Bad Gateway until nginx restarts.
+resolver 127.0.0.11 valid=10s ipv6=off;
 
 server {
     listen 80;
@@ -29,7 +32,8 @@ server {
     location /static/ { alias /var/www/static/; expires 7d; }
 
     location / {
-        proxy_pass http://whatinside_api;
+        set $api_upstream http://api:8000;
+        proxy_pass $api_upstream;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
