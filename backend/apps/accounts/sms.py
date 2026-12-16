@@ -68,15 +68,28 @@ def _msg91(phone: str, code: str) -> None:
 
 
 def _twilio(phone: str, body: str) -> None:
-    sid = settings.TWILIO_ACCOUNT_SID
+    """Send through Twilio Programmable Messaging.
+
+    Uses a Messaging Service when TWILIO_MESSAGING_SERVICE_SID is set (Twilio then picks the
+    best sender for the country — recommended for India), otherwise TWILIO_FROM_NUMBER.
+    """
+    sid, token = settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN
+    service = settings.TWILIO_MESSAGING_SERVICE_SID
+    sender = settings.TWILIO_FROM_NUMBER
+    if not (sid and token and (service or sender)):
+        raise SmsError("Twilio is not configured (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN and "
+                       "TWILIO_MESSAGING_SERVICE_SID or TWILIO_FROM_NUMBER).")
+    data = {"To": phone, "Body": body}
+    if service:
+        data["MessagingServiceSid"] = service
+    else:
+        data["From"] = sender
     res = requests.post(
         f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json",
-        auth=(sid, settings.TWILIO_AUTH_TOKEN),
-        data={"To": phone, "From": settings.TWILIO_FROM_NUMBER, "Body": body},
-        timeout=TIMEOUT,
+        auth=(sid, token), data=data, timeout=TIMEOUT,
     )
     if res.status_code >= 400:
-        raise SmsError(f"Twilio error {res.status_code}: {res.text[:200]}")
+        raise SmsError(f"Twilio error {res.status_code}: {res.text[:300]}")
 
 
 def _whatsapp(phone: str, code: str) -> None:
