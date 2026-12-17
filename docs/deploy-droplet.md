@@ -43,10 +43,10 @@ This writes `deploy/.env.prod` with new random secrets and:
 | `DJANGO_ALLOWED_HOSTS` | `159.65.148.196,localhost,127.0.0.1` |
 | `CSRF_TRUSTED_ORIGINS` | `http://159.65.148.196` |
 | `HTTPS_ENABLED` / `SECURE_SSL_REDIRECT` | `false` |
-| `OTP_DEBUG_RETURN_CODE` | `true` (the app shows the SMS code on screen; testing only) |
+| `SMS_BACKEND` | `demo`: no SMS is sent; every code is `123456` and the app shows it (testing only) |
 | `EMAIL_BACKEND` | console (emails are printed in the API logs) |
 
-To change anything later (SMTP, MSG91/Twilio for real SMS): `nano deploy/.env.prod`, then run step 5 again.
+To change anything later (SMTP, MSG91 or WhatsApp for real codes): `nano deploy/.env.prod`, then run step 5 again.
 
 ## 5. Start the app
 
@@ -68,7 +68,7 @@ curl http://159.65.148.196/health/      # {"status": "ok"}
 ```
 
 - Admin: http://159.65.148.196/admin/
-- Logs: `dc logs -f api` (SMS codes and emails appear here while `SMS_BACKEND=console`)
+- Logs: `dc logs -f api` (emails appear here; in demo mode the code is always `123456`)
 
 ## 7. Build the app for the new server (on your PC)
 

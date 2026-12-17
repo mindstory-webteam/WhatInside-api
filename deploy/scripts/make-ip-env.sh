@@ -31,10 +31,11 @@ sed \
   -e "s|^SECURE_SSL_REDIRECT=.*|SECURE_SSL_REDIRECT=false|" \
   -e "s|^HTTPS_ENABLED=.*|HTTPS_ENABLED=false|" \
   -e "s|^EMAIL_BACKEND=.*|EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend|" \
+  -e "s|^SMS_BACKEND=.*|SMS_BACKEND=demo|" \
   -e "s|^OTP_DEBUG_RETURN_CODE=.*|OTP_DEBUG_RETURN_CODE=true|" \
   deploy/.env.prod.example > deploy/.env.prod
 chmod 600 deploy/.env.prod
 
 echo "Wrote deploy/.env.prod for http://${IP}"
-echo "  - HTTPS off, SMS codes shown in the app (OTP_DEBUG_RETURN_CODE=true) — testing only."
+echo "  - HTTPS off. Demo OTP: no SMS is sent, the code is 123456 and the app shows it — testing only."
 echo "  - Emails are printed to the api logs. Edit the SMTP/SMS settings when you go live."

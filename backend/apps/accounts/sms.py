@@ -4,8 +4,9 @@
 
 * ``console`` (default) – writes the message to the server log. For development and
   for testing a server before an SMS provider is set up.
+* ``demo`` – sends nothing. Every code is ``DEMO_OTP_CODE`` (default 123456) and the API
+  returns it so the app can show it. A temporary stand-in until a real provider is chosen.
 * ``msg91``  – MSG91 OTP/Flow API (common in India; needs a DLT-approved template).
-* ``twilio`` – Twilio Programmable SMS.
 * ``whatsapp`` – Meta WhatsApp Cloud API, using an approved AUTHENTICATION template
   with a "Copy code" button (the code goes to the user's WhatsApp, not SMS).
 
@@ -35,6 +36,9 @@ def otp_message(code: str, purpose: str) -> str:
 
 def send_otp_sms(phone: str, code: str, purpose: str) -> None:
     backend = settings.SMS_BACKEND
+    if backend == "demo":
+        logger.info("Demo OTP backend: no SMS sent to %s (%s)", mask_phone(phone), purpose)
+        return
     if backend == "console":
         # The code is logged only for the console backend (never with a real provider).
         logger.warning("OTP for %s (%s): %s — console SMS backend, nothing was sent", mask_phone(phone), purpose, code)
@@ -42,8 +46,6 @@ def send_otp_sms(phone: str, code: str, purpose: str) -> None:
     try:
         if backend == "msg91":
             _msg91(phone, code)
-        elif backend == "twilio":
-            _twilio(phone, otp_message(code, purpose))
         elif backend == "whatsapp":
             _whatsapp(phone, code)
         else:
@@ -65,31 +67,6 @@ def _msg91(phone: str, code: str) -> None:
     if res.status_code >= 400 or (res.headers.get("content-type", "").startswith("application/json")
                                   and res.json().get("type") == "error"):
         raise SmsError(f"MSG91 error {res.status_code}: {res.text[:200]}")
-
-
-def _twilio(phone: str, body: str) -> None:
-    """Send through Twilio Programmable Messaging.
-
-    Uses a Messaging Service when TWILIO_MESSAGING_SERVICE_SID is set (Twilio then picks the
-    best sender for the country — recommended for India), otherwise TWILIO_FROM_NUMBER.
-    """
-    sid, token = settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN
-    service = settings.TWILIO_MESSAGING_SERVICE_SID
-    sender = settings.TWILIO_FROM_NUMBER
-    if not (sid and token and (service or sender)):
-        raise SmsError("Twilio is not configured (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN and "
-                       "TWILIO_MESSAGING_SERVICE_SID or TWILIO_FROM_NUMBER).")
-    data = {"To": phone, "Body": body}
-    if service:
-        data["MessagingServiceSid"] = service
-    else:
-        data["From"] = sender
-    res = requests.post(
-        f"https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json",
-        auth=(sid, token), data=data, timeout=TIMEOUT,
-    )
-    if res.status_code >= 400:
-        raise SmsError(f"Twilio error {res.status_code}: {res.text[:300]}")
 
 
 def _whatsapp(phone: str, code: str) -> None:

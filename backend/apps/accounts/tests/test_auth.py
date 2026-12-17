@@ -293,51 +293,44 @@ def test_whatsapp_missing_config_is_reported(settings):
     assert r.status_code == 503
 
 
-def _twilio_settings(settings, **extra):
-    settings.SMS_BACKEND = "twilio"
-    settings.TWILIO_ACCOUNT_SID = "AC123"
-    settings.TWILIO_AUTH_TOKEN = "secret"
-    settings.TWILIO_FROM_NUMBER = "+15005550006"
-    settings.TWILIO_MESSAGING_SERVICE_SID = ""
-    for k, v in extra.items():
-        setattr(settings, k, v)
 
-
-def test_twilio_sends_sms_from_number(settings, monkeypatch):
+def test_demo_backend_uses_fixed_code_and_sends_nothing(settings, monkeypatch):
     from apps.accounts import sms
 
-    _twilio_settings(settings)
-    calls = []
-    monkeypatch.setattr(sms.requests, "post",
-                        lambda url, auth=None, data=None, timeout=None: calls.append((url, auth, data)) or _FakeResponse(201))
+    settings.SMS_BACKEND = "demo"
+    settings.DEMO_OTP_CODE = "123456"
+    settings.OTP_DEBUG_RETURN_CODE = False  # demo always returns the code anyway
+    monkeypatch.setattr(sms.requests, "post", lambda *a, **k: pytest.fail("demo must not call a provider"))
     r = send_code(APIClient(), purpose="register")
-    assert r.status_code == 202 and r.data["channel"] == "sms"
-    ((url, auth, data),) = calls
-    assert url == "https://api.twilio.com/2010-04-01/Accounts/AC123/Messages.json"
-    assert auth == ("AC123", "secret")
-    assert data["To"] == PHONE and data["From"] == "+15005550006" and "MessagingServiceSid" not in data
-    assert re.match(r"\d{6} is your WhatInside code", data["Body"])
+    assert r.status_code == 202
+    assert r.data["channel"] == "demo" and r.data["dev_code"] == "123456"
 
 
-def test_twilio_prefers_messaging_service(settings, monkeypatch):
-    from apps.accounts import sms
+def test_demo_code_completes_registration_and_reset(settings):
+    settings.SMS_BACKEND = "demo"
+    settings.DEMO_OTP_CODE = "123456"
+    client = APIClient()
+    assert send_code(client, purpose="register").status_code == 202
+    r = client.post("/api/v1/auth/register/", {"phone": PHONE, "otp": "123456", "password": "Str0ngPass!word",
+                                               "name": "Demo"}, format="json")
+    assert r.status_code == 201, r.data
+    assert client.post("/api/v1/auth/login/", {"phone": PHONE, "password": "Str0ngPass!word"},
+                       format="json").status_code == 200
+    # Password reset with the same demo code.
+    r = client.post("/api/v1/auth/password-reset/", {"phone": PHONE}, format="json")
+    assert r.status_code == 202 and r.data["dev_code"] == "123456"
+    r = client.post("/api/v1/auth/password-reset/confirm/",
+                    {"phone": PHONE, "otp": "123456", "new_password": "N3wStr0ng!pass"}, format="json")
+    assert r.status_code in (200, 204), r.data
+    assert client.post("/api/v1/auth/login/", {"phone": PHONE, "password": "N3wStr0ng!pass"},
+                       format="json").status_code == 200
 
-    _twilio_settings(settings, TWILIO_MESSAGING_SERVICE_SID="MG999")
-    calls = []
-    monkeypatch.setattr(sms.requests, "post",
-                        lambda url, auth=None, data=None, timeout=None: calls.append(data) or _FakeResponse(201))
-    send_code(APIClient())
-    assert calls[0]["MessagingServiceSid"] == "MG999" and "From" not in calls[0]
 
-
-def test_twilio_error_and_missing_config_are_reported(settings, monkeypatch):
-    from apps.accounts import sms
-
-    _twilio_settings(settings)
-    monkeypatch.setattr(sms.requests, "post", lambda *a, **k: _FakeResponse(400, '{"code": 21608}'))
-    r = send_code(APIClient())
-    assert r.status_code == 503 and "21608" not in r.data["error"]["message"]
-
-    _twilio_settings(settings, TWILIO_AUTH_TOKEN="")
-    r = send_code(APIClient(), phone="98123 45679")
-    assert r.status_code == 503
+def test_demo_rejects_wrong_code(settings):
+    settings.SMS_BACKEND = "demo"
+    settings.DEMO_OTP_CODE = "123456"
+    client = APIClient()
+    send_code(client, purpose="register")
+    r = client.post("/api/v1/auth/register/", {"phone": PHONE, "otp": "654321", "password": "Str0ngPass!word",
+                                               "name": "Demo"}, format="json")
+    assert r.status_code == 400

@@ -55,7 +55,7 @@ def request_otp(phone: str, purpose: str) -> dict:
     now = timezone.now()
     result = {"sent_to": mask_phone(phone), "resend_in": settings.OTP_RESEND_SECONDS,
               "expires_in": settings.OTP_TTL_SECONDS,
-              "channel": "whatsapp" if settings.SMS_BACKEND == "whatsapp" else "sms"}
+              "channel": {"whatsapp": "whatsapp", "demo": "demo"}.get(settings.SMS_BACKEND, "sms")}
     if purpose == OtpPurpose.REGISTER and User.objects.filter(phone=phone).exists():
         raise DomainError("This mobile number already has an account. Sign in instead.", code="phone_taken")
     if purpose == OtpPurpose.RESET and not User.objects.filter(phone=phone, is_active=True).exists():
@@ -69,7 +69,9 @@ def request_otp(phone: str, purpose: str) -> dict:
     if recent.filter(created_at__gte=now - timedelta(hours=1)).count() >= settings.OTP_MAX_PER_HOUR:
         raise OtpRateLimited("Too many codes requested. Please try again in an hour.")
 
-    code = "".join(secrets.choice("0123456789") for _ in range(settings.OTP_LENGTH))
+    demo = settings.SMS_BACKEND == "demo"
+    # Demo mode: a fixed, publicly known code and nothing is sent. Temporary stand-in only.
+    code = settings.DEMO_OTP_CODE if demo else "".join(secrets.choice("0123456789") for _ in range(settings.OTP_LENGTH))
     with transaction.atomic():
         recent.filter(consumed_at__isnull=True).update(consumed_at=now)  # older codes stop working
         PhoneOTP.objects.create(phone=phone, purpose=purpose, code_hash=_hash_code(phone, purpose, code),
@@ -80,7 +82,7 @@ def request_otp(phone: str, purpose: str) -> dict:
         # Provider details go to the log only; the user gets a plain message.
         logger.error("OTP delivery failed: %s", exc)
         raise OtpSendFailed("We couldn't send the code right now. Please try again in a minute.") from exc
-    if settings.OTP_DEBUG_RETURN_CODE:
+    if settings.OTP_DEBUG_RETURN_CODE or demo:
         result["dev_code"] = code
     return result
 

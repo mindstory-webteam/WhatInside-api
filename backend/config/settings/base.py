@@ -154,7 +154,9 @@ PASSWORD_RESET_URL = env("PASSWORD_RESET_URL", default="whatinside://reset-passw
 # --- Mobile-number accounts & SMS one-time codes ---------------------------------
 AUTHENTICATION_BACKENDS = ["apps.accounts.backends.PhoneOrEmailBackend"]
 DEFAULT_PHONE_COUNTRY_CODE = env("DEFAULT_PHONE_COUNTRY_CODE", default="91")
-SMS_BACKEND = env("SMS_BACKEND", default="console")  # console | msg91 | twilio | whatsapp
+SMS_BACKEND = env("SMS_BACKEND", default="console")  # console | demo | msg91 | whatsapp
+# Demo backend only: the one code every request gets (no SMS is sent). Must match OTP_LENGTH.
+DEMO_OTP_CODE = env("DEMO_OTP_CODE", default="123456")
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = env.int("OTP_TTL_SECONDS", default=600)
 OTP_RESEND_SECONDS = env.int("OTP_RESEND_SECONDS", default=30)
@@ -166,11 +168,6 @@ OTP_DEBUG_RETURN_CODE = env.bool("OTP_DEBUG_RETURN_CODE", default=False)
 MSG91_AUTH_KEY = env("MSG91_AUTH_KEY", default="")
 MSG91_TEMPLATE_ID = env("MSG91_TEMPLATE_ID", default="")
 MSG91_OTP_VAR = env("MSG91_OTP_VAR", default="otp")
-TWILIO_ACCOUNT_SID = env("TWILIO_ACCOUNT_SID", default="")
-TWILIO_AUTH_TOKEN = env("TWILIO_AUTH_TOKEN", default="")
-TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
-# Optional: send through a Messaging Service instead of a single From number (see docs/twilio-sms.md)
-TWILIO_MESSAGING_SERVICE_SID = env("TWILIO_MESSAGING_SERVICE_SID", default="")
 # WhatsApp Cloud API (Meta) — see docs/whatsapp-otp.md
 WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN", default="")
 WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", default="")

@@ -30,6 +30,7 @@ const ml: DeepPartial<Translations> = {
     welcomeBack: 'വീണ്ടും സ്വാഗതം', loginSubtitle: 'മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക.',
     registerSubtitle: 'അടുക്കളയിലെ സാധനങ്ങളും കാലാവധിയും ഒരിടത്ത്.',
     sendCode: 'കോഡ് അയയ്ക്കുക', verifyTitle: 'നമ്പർ സ്ഥിരീകരിക്കുക', verifySubtitle: '{{phone}} ലേക്ക് അയച്ച 6 അക്ക കോഡ് നൽകുക.',
+    verifySubtitleDemo: 'ഡെമോ മോഡ്: SMS അയയ്ക്കുന്നില്ല. {{phone}} സ്ഥിരീകരിക്കാൻ താഴെ കാണുന്ന കോഡ് ഉപയോഗിക്കുക.',
     verifySubtitleWhatsapp: '{{phone}} ലേക്ക് WhatsApp-ൽ അയച്ച 6 അക്ക കോഡ് നൽകുക.',
     verify: 'സ്ഥിരീകരിച്ച് അക്കൗണ്ട് തുടങ്ങുക', resend: 'കോഡ് വീണ്ടും അയയ്ക്കുക', resendIn: '{{time}} കഴിഞ്ഞ് വീണ്ടും അയയ്ക്കാം',
     changeNumber: 'നമ്പർ മാറ്റുക', resetHelpPhone: 'രജിസ്റ്റർ ചെയ്ത മൊബൈൽ നമ്പർ നൽകുക. പുതിയ പാസ്‌വേഡിനായി കോഡ് അയയ്ക്കും.',

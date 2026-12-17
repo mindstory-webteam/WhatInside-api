@@ -45,7 +45,7 @@ export type OtpPurpose = 'register' | 'reset';
 export interface OtpResponse {
   sent_to: string;
   /** Where the code was delivered (older servers omit it: treat as SMS). */
-  channel?: 'sms' | 'whatsapp';
+  channel?: 'sms' | 'whatsapp' | 'demo';
   resend_in: number;
   expires_in: number;
   /** Only present while the server's testing switch is on. */
