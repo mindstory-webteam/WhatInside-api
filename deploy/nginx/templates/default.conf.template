@@ -31,6 +31,18 @@ server {
 
     location /static/ { alias /var/www/static/; expires 7d; }
 
+    # Landing page at the bare address; the API, admin and health check keep their own paths.
+    location = / {
+        root /var/www/landing;
+        try_files /index.html =404;
+        expires -1;  # always fetch the latest page
+    }
+    # Optional Android download: put the built file at landing/whatinside.apk
+    location = /whatinside.apk {
+        root /var/www/landing;
+        types { application/vnd.android.package-archive apk; }
+    }
+
     location / {
         set $api_upstream http://api:8000;
         proxy_pass $api_upstream;

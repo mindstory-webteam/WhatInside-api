@@ -81,6 +81,7 @@ services:
     volumes:
       - ./deploy/nginx/templates:/etc/nginx/templates:ro
       - static:/var/www/static:ro
+      - ./landing:/var/www/landing:ro
       - certbot-www:/var/www/certbot:ro
       - certbot-conf:/etc/letsencrypt:ro
     depends_on: [api]
