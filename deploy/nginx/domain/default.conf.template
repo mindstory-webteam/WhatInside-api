@@ -1,0 +1,39 @@
+# HTTPS on the domain, while the bare IP keeps answering over plain HTTP so app builds
+# that still use http://<server-ip> go on working. Turned on by deploy/scripts/setup-domain.sh.
+# Resolve the api container through Docker's DNS on every request (cached 10s) instead of
+# once at startup: otherwise recreating the api container (`dc up -d api`) gives it a new
+# IP and nginx keeps proxying to the old one -> 502 Bad Gateway until nginx restarts.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+# Any other name, i.e. the bare IP: plain HTTP.
+server {
+    listen 80 default_server;
+    server_name _;
+    client_max_body_size 10m;
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    include /etc/nginx/snippets/app.conf;
+}
+
+server {
+    listen 80;
+    server_name ${API_DOMAIN};
+
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl default_server;
+    http2 on;
+    server_name ${API_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${API_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${API_DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    client_max_body_size 10m;
+
+    include /etc/nginx/snippets/app.conf;
+}

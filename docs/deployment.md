@@ -25,7 +25,7 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod run --rm -
   certbot certonly --standalone -d "$API_DOMAIN" --agree-tos -m you@example.com --non-interactive
 ```
 
-The `certbot` service then renews automatically every 12 hours via the webroot (`/.well-known/acme-challenge/`). Reload nginx after renewals (e.g. a weekly cron: `docker compose -f docker-compose.prod.yml exec nginx nginx -s reload`).
+The `certbot` service then renews automatically every 12 hours via the webroot (`/.well-known/acme-challenge/`). Nginx reloads itself every 12 hours to pick up the new certificate.
 
 ## 3. Start
 

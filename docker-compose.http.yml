@@ -1,9 +1,9 @@
-# Override for a TEMPORARY HTTP-only deployment on a bare IP (no domain/TLS yet):
+# Override for the Droplet. Starts as plain HTTP on the bare IP; once a domain points at the
+# server, deploy/scripts/setup-domain.sh sets NGINX_TEMPLATES in deploy/.env.prod and the same
+# command serves HTTPS on the domain as well (the IP keeps working over HTTP).
 #   docker compose -f docker-compose.prod.yml -f docker-compose.http.yml --env-file deploy/.env.prod up -d --build
-# Requires HTTPS_ENABLED=false in deploy/.env.prod. Remove this override once you have a domain.
+# Requires SECURE_SSL_REDIRECT=false in deploy/.env.prod (nginx does the redirect for the domain).
 services:
   nginx:
-    ports: !override
-      - "80:80"
     volumes:
-      - ./deploy/nginx/http-only:/etc/nginx/templates:ro
+      - ${NGINX_TEMPLATES:-./deploy/nginx/http-only}:/etc/nginx/templates:ro

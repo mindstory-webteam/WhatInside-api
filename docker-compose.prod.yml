@@ -80,6 +80,8 @@ services:
       API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN}
     volumes:
       - ./deploy/nginx/templates:/etc/nginx/templates:ro
+      - ./deploy/nginx/snippets:/etc/nginx/snippets:ro
+      - ./deploy/nginx/reload.sh:/docker-entrypoint.d/90-reload.sh:ro
       - static:/var/www/static:ro
       - ./landing:/var/www/landing:ro
       - certbot-www:/var/www/certbot:ro

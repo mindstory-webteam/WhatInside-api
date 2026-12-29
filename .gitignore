@@ -35,3 +35,4 @@ GoogleService-Info.plist
 # OS
 .DS_Store
 landing/*.apk
+deploy/.env.prod.bak

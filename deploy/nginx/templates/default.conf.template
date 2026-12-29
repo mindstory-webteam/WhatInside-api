@@ -29,26 +29,5 @@ server {
     # Label photos for server-side OCR are capped at 8 MB in Django; allow a little overhead.
     client_max_body_size 10m;
 
-    location /static/ { alias /var/www/static/; expires 7d; }
-
-    # Landing page at the bare address; the API, admin and health check keep their own paths.
-    location = / {
-        root /var/www/landing;
-        try_files /index.html =404;
-        expires -1;  # always fetch the latest page
-    }
-    # Optional Android download: put the built file at landing/whatinside.apk
-    location = /whatinside.apk {
-        root /var/www/landing;
-        types { application/vnd.android.package-archive apk; }
-    }
-
-    location / {
-        set $api_upstream http://api:8000;
-        proxy_pass $api_upstream;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 60s;
-    }
+    include /etc/nginx/snippets/app.conf;
 }

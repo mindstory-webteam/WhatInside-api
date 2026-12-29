@@ -1,6 +1,6 @@
 # Deploy on the DigitalOcean Droplet (http://159.65.148.196)
 
-Plain-HTTP test deployment on the server's IP address. There is no domain or TLS yet, so traffic is not encrypted: use it for testing only, and switch to the HTTPS setup in [deployment.md](deployment.md) once a domain points at the server.
+Plain-HTTP test deployment on the server's IP address. Traffic to the IP is not encrypted. Step 8 adds the domain with HTTPS.
 
 Everything below runs on the Droplet as `root`, except step 7 (on your PC).
 
@@ -79,6 +79,20 @@ cd C:\MINDSTORY-Work-files\whatinside\whatinside-frondend
 npm ci
 npx eas-cli@latest build --profile preview --platform android
 ```
+
+## 8. Add the domain (whatinside.myndpixel.com)
+
+1. Where the DNS of `myndpixel.com` is managed, add an **A record**: name `whatinside`, value `159.65.148.196`. Remove any other A/AAAA record with that name. On Cloudflare, set it to "DNS only".
+2. On the server:
+
+```bash
+cd /srv/whatinside && git pull
+bash deploy/scripts/setup-domain.sh whatinside.myndpixel.com
+```
+
+The script checks the DNS, gets a free Let's Encrypt certificate, updates `deploy/.env.prod` (a copy is kept in `deploy/.env.prod.bak`) and restarts the services. It can be run again safely. The certificate renews by itself.
+
+Afterwards the landing page is at https://whatinside.myndpixel.com/ and the admin at https://whatinside.myndpixel.com/admin/ (admin login no longer works on the plain IP). Apps built for `http://159.65.148.196` keep working.
 
 ## Updating later
 
