@@ -29,7 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       ...config.extra,
       apiUrl: process.env.EXPO_PUBLIC_API_URL ?? null,
-      eas: { projectId: process.env.EAS_PROJECT_ID ?? config.extra?.eas?.projectId },
+      eas: { projectId: process.env.EAS_PROJECT_ID || config.extra?.eas?.projectId },
     },
   };
 };

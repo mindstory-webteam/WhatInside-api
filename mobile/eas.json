@@ -28,7 +28,8 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://whatinside.myndpixel.com"
+        "EXPO_PUBLIC_API_URL": "https://whatinside.myndpixel.com",
+        "EXPO_PUBLIC_ALLOW_HTTP": "false"
       }
     }
   },
