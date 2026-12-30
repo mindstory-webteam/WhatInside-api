@@ -10,6 +10,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Illo, STORAGE_ILLO } from '@/components/Illo';
 import { FeatureTile, SectionLabel, SummaryRow } from '@/components/Tiles';
 import { FreshnessCard } from '@/features/home/FreshnessCard';
+import { LaunchRise } from '@/features/launch/LaunchRise';
 import { ProductCard } from '@/components/ProductCard';
 import { Screen } from '@/components/Screen';
 import { ErrorState, LoadingState } from '@/components/States';
@@ -39,7 +40,7 @@ function HeaderButton({ icon, label, onPress, badge, testID }: {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} testID={testID}
                style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} size={21} color={colors.text} />
+      <Icon name={icon} size={19} color={colors.text} />
       {badge ? (
         <View style={styles.badge}><Txt style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Txt></View>
       ) : null}
@@ -67,7 +68,7 @@ export default function Home() {
 
   return (
     <Screen refreshing={summary.isRefetching} onRefresh={refresh} background="#FFFFFF" contentStyle={styles.screen}>
-      <View style={styles.top}>
+      <LaunchRise order={0} style={styles.top}>
         <View style={styles.header}>
           <Pressable style={styles.avatar} onPress={() => router.push('/settings/profile')} accessibilityRole="button"
                      accessibilityLabel={t('settings.profile')}>
@@ -87,7 +88,7 @@ export default function Home() {
         {s ? (
           <FreshnessCard expired={s.expired} soon={s.expiring_soon} total={s.total_active_batches} onPress={openAlerts} />
         ) : null}
-      </View>
+      </LaunchRise>
 
       <View style={styles.body}>
       {summary.isLoading && !s ? <LoadingState /> : summary.error && !s ? (
@@ -95,44 +96,50 @@ export default function Home() {
       ) : s ? (
         <>
           {/* Quick add — floats over the hero like the sign-in card */}
-          <FeatureTile wide tone="green" illo="scan" title={t('add.ocr')} subtitle={t('home.scanSub')}
+          <LaunchRise order={1}>
+          <FeatureTile small wide tone="green" illo="scan" title={t('add.ocr')} subtitle={t('home.scanSub')}
                        badge={t('add.recommended')} onPress={() => router.push('/scan/ocr')} testID="quick-ocr"
                        style={shadow.raised} />
-          <View style={styles.row}>
-            <FeatureTile illo="barcode" title={t('add.barcode')} subtitle={t('home.barcodeSub')}
+          </LaunchRise>
+          <LaunchRise order={2} style={styles.row}>
+            <FeatureTile small illo="barcode" title={t('add.barcode')} subtitle={t('home.barcodeSub')}
                          onPress={() => router.push('/scan/barcode')} />
-            <FeatureTile illo="manual" title={t('add.manual')} subtitle={t('home.manualSub')}
+            <FeatureTile small illo="manual" title={t('add.manual')} subtitle={t('home.manualSub')}
                          onPress={() => router.push({ pathname: '/review', params: { source: 'manual' } })} />
-          </View>
+          </LaunchRise>
 
           {/* My kitchen */}
-          <SectionLabel action={t('common.seeAll')} onAction={() => openInventory()}>{t('home.myKitchen')}</SectionLabel>
+          <LaunchRise order={3}>
+            <SectionLabel action={t('common.seeAll')} onAction={() => openInventory()}>{t('home.myKitchen')}</SectionLabel>
+          </LaunchRise>
           {(['refrigerator', 'freezer', 'pantry', 'other'] as StorageLocation[])
             .filter((loc) => loc !== 'other' || s.storage.other > 0)
-            .map((loc) => (
-              <SummaryRow key={loc} illo={STORAGE_ILLO[loc]} label={t(`storage.${loc}`)} value={s.storage[loc]}
+            .map((loc, i) => (
+              <LaunchRise key={loc} order={4 + i}>
+              <SummaryRow small illo={STORAGE_ILLO[loc]} label={t(`storage.${loc}`)} value={s.storage[loc]}
                           unit={t('home.itemsUnit', { count: s.storage[loc] })}
                           note={s.storage[loc] ? t('home.tapToSee') : t('home.emptyShelf')}
                           link={s.storage[loc] ? t('home.viewItems') : t('home.addItems')}
                           onPress={() => (s.storage[loc] ? openInventory(loc) : router.push('/add'))}
                           testID={`storage-${loc}`} />
+              </LaunchRise>
             ))}
 
           {/* At a glance */}
           <SectionLabel>{t('home.atAGlance')}</SectionLabel>
           <View style={styles.row}>
-            <FeatureTile illo="alert" title={t('home.expired')} testID="stat-expired"
+            <FeatureTile small illo="alert" title={t('home.expired')} testID="stat-expired"
                          subtitle={<Txt style={styles.tileValue}>{t('home.itemsCount', { count: s.expired })}</Txt>}
                          onPress={() => openInventory('expired')} />
-            <FeatureTile illo="calendar" title={t('home.reviewShort')}
+            <FeatureTile small illo="calendar" title={t('home.reviewShort')}
                          subtitle={<Txt style={styles.tileValue}>{t('home.itemsCount', { count: s.review_required })}</Txt>}
                          onPress={() => openInventory('review')} />
           </View>
           <View style={styles.row}>
-            <FeatureTile illo="cart" title={t('home.shopping')}
+            <FeatureTile small illo="cart" title={t('home.shopping')}
                          subtitle={<Txt style={styles.tileValue}>{t('home.itemsCount', { count: s.shopping_list_count })}</Txt>}
                          onPress={() => router.push('/shopping')} />
-            <FeatureTile illo="chart" title={t('insights.title')} subtitle={t('home.insightsSub')}
+            <FeatureTile small illo="chart" title={t('insights.title')} subtitle={t('home.insightsSub')}
                          onPress={() => router.push('/insights')} />
           </View>
 
@@ -185,9 +192,9 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 28, borderBottomRightRadius: 28, borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border, marginBottom: spacing.md,
   },
-  body: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  body: { paddingHorizontal: spacing.lg, gap: 10 },
   iconBtn: {
-    width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.field,
+    width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.field,
     borderWidth: 1, borderColor: colors.border,
   },
   badge: {
@@ -197,13 +204,13 @@ const styles = StyleSheet.create({
   badgeText: { color: '#FFFFFF', fontSize: 10, lineHeight: 12, fontWeight: '700' },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
   avatar: {
-    width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
+    width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
   },
-  avatarText: { color: '#FFFFFF', fontSize: 20, fontWeight: '800' },
-  hello: { color: colors.text, fontSize: 21, fontWeight: '800' },
+  avatarText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  hello: { color: colors.text, fontSize: 18, fontWeight: '800' },
   household: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  householdText: { color: colors.textMuted, fontSize: 13 },
-  tileValue: { fontSize: 15, fontWeight: '800', color: colors.primary },
+  householdText: { color: colors.textMuted, fontSize: 12 },
+  tileValue: { fontSize: 13.5, fontWeight: '800', color: colors.primary },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.xs },
   sectionLink: { flexDirection: 'row', alignItems: 'center' },
 
@@ -216,7 +223,7 @@ const styles = StyleSheet.create({
   },
   scanTitle: { color: colors.primary, fontSize: 17, fontWeight: '800' },
   scanGo: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', gap: spacing.md },
+  row: { flexDirection: 'row', gap: 10 },
   quick: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm + 2, shadowOpacity: 0,
     elevation: 0, backgroundColor: colors.field, borderWidth: 0,

@@ -86,6 +86,15 @@ See the table in the README. Notes:
   5. Backend: run Celery beat + worker (or the `send_due_notifications` cron). If you enabled enhanced push security in Expo, set `EXPO_ACCESS_TOKEN`.
 - OS limitations the app explains to users: permission can be denied; Android battery optimisation and iOS Focus can delay or silence notifications; Expo Go on Android can't receive remote push.
 
+## Launch animation
+
+`src/features/launch/`: the native splash (`assets/splash-icon.png`) shows only the logo's leaf. `LaunchAnimation` then draws the same leaf in the same place, writes the logo, fills the screen green and ends on the Scan button (Home) or slides away (Welcome).
+
+- All timings are in `TIMES` in `clock.ts` (milliseconds). Everything runs on one Reanimated clock on the UI thread.
+- It plays once per app start and waits on the finished logo while the session loads. With "reduce motion" on, the logo only fades.
+- If you change the leaf's start size, regenerate `splash-icon.png` to match. The splash image is native: it needs a new build.
+- `react-native-reanimated` and `react-native-worklets` are pinned to the versions Expo SDK 58 expects. Update them only with `npx expo install`.
+
 ## Tests
 
 ```bash

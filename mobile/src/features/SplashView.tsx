@@ -31,10 +31,10 @@ export function SplashView() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   center: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xl },
-  tile: { width: 112, height: 112, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
-  word: { fontSize: 40, fontWeight: '800', color: colors.primary, letterSpacing: -0.5 },
+  tile: { width: 96, height: 83, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  word: { fontSize: 30, fontWeight: '800', color: colors.primary, letterSpacing: -0.3 },
   accent: { color: colors.secondary },
-  tagline: { color: colors.textMuted, fontSize: 15.5, textAlign: 'center', maxWidth: 280 },
+  tagline: { color: colors.textMuted, fontSize: 14, textAlign: 'center', maxWidth: 280 },
   bottom: { position: 'absolute', bottom: 64, alignItems: 'center', gap: spacing.sm },
   loading: { color: colors.textMuted, fontSize: 13 },
 });

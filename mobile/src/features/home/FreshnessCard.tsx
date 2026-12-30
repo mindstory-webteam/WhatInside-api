@@ -6,8 +6,8 @@ import { Icon } from '@/components/Icon';
 import { Txt } from '@/components/Txt';
 import { colors, fonts, radius, shadow, spacing } from '@/theme/tokens';
 
-const SIZE = 66;
-const STROKE = 8;
+const SIZE = 56;
+const STROKE = 7;
 const R = (SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
 const GAP = 2.5; // small gap between coloured segments
@@ -38,7 +38,7 @@ export function FreshnessRing({ expired, soon, total }: { expired: number; soon:
         offset += len;
         return el;
       })}
-      <SvgText x={SIZE / 2} y={SIZE / 2 + 5.5} textAnchor="middle" fontSize={15} fontFamily={fonts.extrabold}
+      <SvgText x={SIZE / 2} y={SIZE / 2 + 4.5} textAnchor="middle" fontSize={13} fontFamily={fonts.extrabold}
                fontWeight="800" fill={colors.primary}>{`${pct}%`}</SvgText>
     </Svg>
   );
@@ -67,20 +67,20 @@ export function FreshnessCard({ expired, soon, total, onPress }: {
           {` ${t('home.soonWord')}`}
         </Txt>
       </View>
-      <Icon name="arrow-right" size={22} color={colors.primary} />
+      <Icon name="arrow-right" size={20} color={colors.primary} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg,
-    padding: spacing.md, paddingRight: spacing.lg, marginTop: spacing.lg, ...shadow.card,
+    flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.md + 2,
+    padding: spacing.md, paddingRight: spacing.lg, marginTop: spacing.md + 2, ...shadow.card,
     borderWidth: 1, borderColor: colors.border,
   },
   pressed: { opacity: 0.94, transform: [{ scale: 0.99 }] },
-  kicker: { fontSize: 11.5, fontWeight: '800', letterSpacing: 1, color: colors.textMuted },
-  title: { fontSize: 18.5, lineHeight: 23, fontWeight: '800', color: colors.text },
-  counts: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: colors.textMuted },
+  title: { fontSize: 16, lineHeight: 20, fontWeight: '800', color: colors.text },
+  counts: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   num: { fontWeight: '800' },
 });

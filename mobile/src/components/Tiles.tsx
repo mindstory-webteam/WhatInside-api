@@ -26,16 +26,18 @@ export function SectionLabel({ children, action, onAction }: { children: string;
  * Feature tile: bold two-line title top-left, picture top-right, a short line and an arrow
  * at the bottom. Two per row, or ``wide`` for a full-width hero tile.
  */
-export function FeatureTile({ title, subtitle, illo, onPress, wide, tone, badge, badgeColor, testID, style }: {
+export function FeatureTile({ title, subtitle, illo, onPress, wide, tone, badge, badgeColor, testID, style, small }: {
   title: string; subtitle?: React.ReactNode; illo: IlloName; onPress: () => void; wide?: boolean;
   /** green = solid brand card; hero = see-through card placed on the green header. */
   tone?: 'green' | 'plain' | 'hero'; badge?: string; badgeColor?: string; testID?: string; style?: StyleProp<ViewStyle>;
+  /** One step smaller, for the Home screen. */
+  small?: boolean;
 }) {
   const hero = tone === 'hero';
   const green = tone === 'green' || hero;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} testID={testID}
-               style={({ pressed }) => [styles.tile, wide && styles.wide, green && styles.greenTile, hero && styles.heroTile, style,
+               style={({ pressed }) => [styles.tile, wide && styles.wide, small && styles.smallTile, green && styles.greenTile, hero && styles.heroTile, style,
                  pressed && styles.pressed]}>
       <View pointerEvents="none" style={[styles.swirl, green && { borderColor: 'rgba(255,255,255,0.12)' }]} />
       <View style={styles.tileTop}>
@@ -45,18 +47,18 @@ export function FeatureTile({ title, subtitle, illo, onPress, wide, tone, badge,
               <Txt style={[styles.badgeText, badgeColor ? { color: '#FFFFFF' } : null]}>{badge}</Txt>
             </View>
           ) : null}
-          <Txt style={[styles.tileTitle, wide && styles.wideTitle, green && { color: '#FFFFFF' }]} numberOfLines={2}>
+          <Txt style={[styles.tileTitle, wide && styles.wideTitle, small && (wide ? styles.smallWideTitle : styles.smallTitle), green && { color: '#FFFFFF' }]} numberOfLines={2}>
             {title}
           </Txt>
         </View>
-        {green ? <Illo name={illo} size={wide ? 68 : 52} bg="#FFFFFF" radius={32} />
-          : <Illo name={illo} size={wide ? 64 : 48} />}
+        {green ? <Illo name={illo} size={small ? 54 : wide ? 68 : 52} bg="#FFFFFF" radius={32} />
+          : <Illo name={illo} size={small ? 36 : wide ? 64 : 48} />}
       </View>
       <View style={styles.tileBottom}>
         {typeof subtitle === 'string' || subtitle == null ? (
-          <Txt style={[styles.tileSub, green && { color: '#CFE6D6' }]} numberOfLines={2}>{subtitle}</Txt>
+          <Txt style={[styles.tileSub, small && styles.smallSub, green && { color: '#CFE6D6' }]} numberOfLines={2}>{subtitle}</Txt>
         ) : <View style={{ flex: 1 }}>{subtitle}</View>}
-        <Icon name="arrow-right" size={20} color={green ? '#FFFFFF' : colors.primary} />
+        <Icon name="arrow-right" size={small ? 18 : 20} color={green ? '#FFFFFF' : colors.primary} />
       </View>
     </Pressable>
   );
@@ -65,24 +67,26 @@ export function FeatureTile({ title, subtitle, illo, onPress, wide, tone, badge,
 /**
  * Summary row: picture | LABEL / big number | divider | note + green link.
  */
-export function SummaryRow({ illo, label, value, unit, note, link, onPress, tone = colors.primary, testID }: {
+export function SummaryRow({ illo, label, value, unit, note, link, onPress, tone = colors.primary, testID, small }: {
   illo: IlloName; label: string; value: string | number; unit?: string; note?: string; link?: string;
   onPress: () => void; tone?: string; testID?: string;
+  /** One step smaller, for the Home screen. */
+  small?: boolean;
 }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value} ${unit ?? ''}`}
-               testID={testID} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={styles.rowIllo}><Illo name={illo} size={44} /></View>
+               testID={testID} style={({ pressed }) => [styles.row, small && styles.smallRow, pressed && styles.pressed]}>
+      <View style={[styles.rowIllo, small && styles.smallIllo]}><Illo name={illo} size={small ? 32 : 44} /></View>
       <View style={styles.rowMain}>
-        <Txt style={[styles.rowLabel, { color: tone }]} numberOfLines={1}>{label.toUpperCase()}</Txt>
-        <Txt style={styles.rowValue} numberOfLines={1}>
-          {value}{unit ? <Txt style={styles.rowUnit}> {unit}</Txt> : null}
+        <Txt style={[styles.rowLabel, small && styles.smallLabel, { color: tone }]} numberOfLines={1}>{label.toUpperCase()}</Txt>
+        <Txt style={[styles.rowValue, small && styles.smallValue]} numberOfLines={1}>
+          {value}{unit ? <Txt style={[styles.rowUnit, small && styles.smallUnit]}> {unit}</Txt> : null}
         </Txt>
       </View>
       <View style={styles.divider} />
       <View style={styles.rowSide}>
         {note ? <Txt variant="caption" numberOfLines={1}>{note}</Txt> : null}
-        {link ? <Txt style={styles.rowLink} numberOfLines={1}>{link}</Txt> : null}
+        {link ? <Txt style={[styles.rowLink, small && styles.smallLink]} numberOfLines={1}>{link}</Txt> : null}
       </View>
     </Pressable>
   );
@@ -146,6 +150,17 @@ const styles = StyleSheet.create({
   divider: { width: 1, alignSelf: 'stretch', backgroundColor: colors.border },
   rowSide: { flex: 1, gap: 4 },
   rowLink: { fontSize: 14.5, fontWeight: '800', color: colors.primary },
+
+  smallTile: { minHeight: 96, borderRadius: radius.md + 2 },
+  smallTitle: { fontSize: 15.5, lineHeight: 19 },
+  smallWideTitle: { fontSize: 16.5, lineHeight: 21 },
+  smallSub: { fontSize: 12, lineHeight: 16 },
+  smallRow: { paddingVertical: spacing.sm + 2, borderRadius: radius.md + 2 },
+  smallIllo: { width: 42, height: 42, borderRadius: 21 },
+  smallLabel: { fontSize: 11.5 },
+  smallValue: { fontSize: 19 },
+  smallUnit: { fontSize: 12.5 },
+  smallLink: { fontSize: 13 },
 
   menu: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm + 2 },
   menuDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

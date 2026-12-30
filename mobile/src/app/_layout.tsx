@@ -9,11 +9,15 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import * as Notifications from 'expo-notifications';
 import { router, SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/client';
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
+import { LaunchClockContext } from '@/features/launch/clock';
+import { LaunchAnimation } from '@/features/launch/LaunchAnimation';
 import { SplashView } from '@/features/SplashView';
 import { loadSavedLanguage } from '@/i18n';
 import { colors } from '@/theme/tokens';
@@ -42,12 +46,23 @@ const queryClient = new QueryClient({
 // Only non-sensitive server data is persisted (tokens live in SecureStore).
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'wi.query-cache.v1' });
 
+const hideNativeSplash = () => { SplashScreen.hideAsync().catch(() => undefined); };
+
+/** The launch animation plays once per app start, not when the app comes back from the background. */
+let launchPlayed = false;
+
 function RootNavigator() {
   const { status } = useAuth();
+  const clock = useSharedValue(0);
+  const [launching, setLaunching] = useState(!launchPlayed);
 
   useEffect(() => {
-    if (status !== 'loading') SplashScreen.hideAsync().catch(() => undefined);
-  }, [status]);
+    if (!launching) hideNativeSplash();
+  }, [launching]);
+  const finishLaunch = useCallback(() => {
+    launchPlayed = true;
+    setLaunching(false);
+  }, []);
 
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
@@ -57,8 +72,21 @@ function RootNavigator() {
     return () => sub.remove();
   }, []);
 
-  if (status === 'loading') return <SplashView />;
+  return (
+    <LaunchClockContext.Provider value={clock}>
+      <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+        {status !== 'loading' ? <Screens /> : launching ? null : <SplashView />}
+        {launching ? (
+          <LaunchAnimation clock={clock} ready={status !== 'loading'} ending={status === 'ready' ? 'scan' : 'reveal'}
+                           onVisible={hideNativeSplash} onDone={finishLaunch} />
+        ) : null}
+      </View>
+    </LaunchClockContext.Provider>
+  );
+}
 
+function Screens() {
+  const { status } = useAuth();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Protected guard={status === 'signedOut'}>

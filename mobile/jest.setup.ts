@@ -37,5 +37,8 @@ jest.mock('@react-native-community/netinfo', () => ({
 
 jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker');
 
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+
 // i18n with real English strings
 require('./src/i18n');

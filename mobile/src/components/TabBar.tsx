@@ -8,6 +8,7 @@ import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 import { Icon, type IconName } from '@/components/Icon';
 import { useKeyboardHeight } from '@/components/KeyboardAware';
 import { Txt } from '@/components/Txt';
+import { LaunchRise } from '@/features/launch/LaunchRise';
 import { colors } from '@/theme/tokens';
 
 /**
@@ -33,6 +34,11 @@ const CORNER = 24;
 /** Total height the floating bar covers at the bottom of a tab screen. */
 export function tabBarSpace(bottomInset: number) {
   return RISE + BAR_H + Math.max(bottomInset, 8) + 8;
+}
+
+/** Centre of the round Scan button, for a screen of this size. The launch animation ends on it. */
+export function scanButtonCenter(width: number, height: number, bottomInset: number) {
+  return { x: width / 2, y: height - (Math.max(bottomInset, 8) + 8) - BAR_H + BTN_Y };
 }
 
 /** Tab screens read this to pad their scroll content so nothing hides behind the floating bar. */
@@ -88,7 +94,8 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
 
   // The bar floats over the screen: the area around it is transparent, so content shows through.
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 8) + 8 }]}>
+    <LaunchRise order={7} pointerEvents="box-none"
+                style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 8) + 8 }]}>
       <View style={styles.bar} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 ? (
           <Svg width={width} height={BAR_H + 6} style={styles.shape} pointerEvents="none">
@@ -104,7 +111,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
         </View>
         {others.slice(half).map(tab)}
       </View>
-    </View>
+    </LaunchRise>
   );
 }
 
