@@ -44,7 +44,7 @@ Then start Metro with `npx expo start` and open the dev build.
 ### Release builds
 
 1. `npx eas-cli@latest init` — creates the EAS project; put the printed id in `EAS_PROJECT_ID` (or app config).
-2. Set the production URL in `eas.json` → `build.production.env.EXPO_PUBLIC_API_URL` (must be `https://`; the app refuses to start otherwise).
+2. The production URL in `eas.json` is `https://whatinside.myndpixel.com`. Run `deploy/scripts/setup-domain.sh` on the server first and check that `https://whatinside.myndpixel.com/health/` answers: the store build has no other address.
 3. `npx eas-cli@latest build --profile production --platform all`
 4. `npx eas-cli@latest submit --platform android|ios`
 
